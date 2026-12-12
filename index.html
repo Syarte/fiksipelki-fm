@@ -5,18 +5,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e1014">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
-  <link rel="stylesheet" href="style.css?v=on-air">
+  <link rel="stylesheet" href="style.css?v=side-menu">
   <script src="program.js?v=studio-2" defer></script>
-  <script src="radio.js?v=on-air" defer></script>
+  <script src="radio.js?v=side-menu" defer></script>
 </head>
 <body>
   <header class="shell top">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FIKSIPELKI FM</a>
+    <div class="top-left">
+      <button class="menu-toggle" id="open-menu" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span aria-hidden="true"></span></button>
+      <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FIKSIPELKI FM</a>
+    </div>
     <button class="studio" id="open-admin" type="button">DJ-студия <span aria-hidden="true">↗</span></button>
   </header>
 
   <main class="shell">
-    <div class="broadcast">
+    <div class="broadcast" id="live">
     <section class="hero" aria-labelledby="station">
       <div class="hero-copy">
         <h1 id="station" class="wordmark">FIKSIPELKI <span>FM</span></h1>
@@ -54,12 +57,29 @@
         <div class="section-head"><h2 id="queue-title">Следующие песни</h2><span id="queue-mode"></span></div>
         <ol id="playlist"></ol>
       </section>
-      <section class="queue news-queue" aria-labelledby="news-queue-title">
+      <section class="queue news-queue" id="news" aria-labelledby="news-queue-title">
         <div class="section-head"><h2 id="news-queue-title">Ближайшие новости</h2></div>
         <ol id="upcoming-news"></ol>
       </section>
     </div>
+    <section class="about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">О проекте</h2>
+      <p>FIKSIPELKI FM — независимое фан-радио. Мы собираем музыку, делаем свои джинглы и выпускаем новости о нашем игровом мире, в том числе о Новаторском районе.</p>
+    </section>
   </main>
+
+  <dialog id="site-menu" class="site-menu" aria-label="Меню сайта">
+    <div class="drawer-header">
+      <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FIKSIPELKI FM</span>
+      <button id="close-menu" type="button" aria-label="Закрыть меню" autofocus>✕</button>
+    </div>
+    <nav class="site-nav" aria-label="Разделы сайта">
+      <a href="#live">Эфир</a>
+      <a href="#news">Новости</a>
+      <a href="#about">О проекте</a>
+      <a class="support-link" href="https://pay.cloudtips.ru/p/f24e4025" target="_blank" rel="noopener noreferrer">Поддержать <span aria-hidden="true">↗</span></a>
+    </nav>
+  </dialog>
 
   <dialog id="admin" aria-labelledby="studio-title">
     <div class="dialog-head"><h2 id="studio-title">DJ-студия</h2><button id="close-admin" type="button" aria-label="Закрыть">✕</button></div>
@@ -106,6 +126,22 @@
   </dialog>
   <script>
     (() => {
+      const menu = document.getElementById('site-menu');
+      const menuButton = document.getElementById('open-menu');
+      menuButton.addEventListener('click', () => {
+        if (menu.open) return;
+        menu.showModal();
+        menuButton.setAttribute('aria-expanded', 'true');
+      });
+      menu.addEventListener('close', () => menuButton.setAttribute('aria-expanded', 'false'));
+      document.getElementById('close-menu').addEventListener('click', () => menu.close());
+      menu.querySelectorAll('nav a').forEach((link) => link.addEventListener('click', () => menu.close()));
+      menu.addEventListener('click', (event) => {
+        if (event.target !== menu) return;
+        const bounds = menu.getBoundingClientRect();
+        if (event.clientX > bounds.right || event.clientY > bounds.bottom) menu.close();
+      });
+
       const studio = document.getElementById('admin');
       const repo = document.getElementById('repository');
       const message = document.getElementById('admin-status');

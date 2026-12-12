@@ -21,6 +21,10 @@ a { color: inherit; }
 h1, h2, p { margin: 0; }
 .shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
 .top { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top-left { display: flex; gap: 13px; align-items: center; }
+.menu-toggle { width: 36px; height: 36px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: transparent; }
+.menu-toggle:hover { background: var(--surface); border-color: #9da2af; }
+.menu-toggle span { display: block; width: 15px; height: 1.5px; background: currentColor; box-shadow: 0 -5px currentColor, 0 5px currentColor; }
 .brand { display: inline-flex; gap: 9px; align-items: center; text-decoration: none; font-weight: 850; font-size: .9rem; letter-spacing: -.025em; }
 .mark { display: inline-flex; gap: 2px; align-items: center; width: 23px; height: 23px; padding: 3px; }
 .mark i { width: 3px; height: 35%; background: currentColor; border-radius: 2px; }
@@ -87,6 +91,10 @@ li:last-child { border-bottom: 1px solid var(--line); }
 .news-card { margin-top: 17px; padding: 15px 20px; border-radius: 10px; border: 1px solid var(--line); border-left: 3px solid var(--live); background: var(--surface); overflow-wrap: anywhere; }
 .news-card p:last-child { white-space: pre-wrap; margin-top: 7px; }
 .news-card p:empty { display: none; }
+.about { margin: 0 0 38px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.about h2 { font-size: clamp(19px, 2.8vw, 24px); letter-spacing: -.025em; }
+.about p { max-width: 62ch; margin-top: 6px; color: var(--muted); }
+:is(#live, #news, #about) { scroll-margin-block-start: 18px; }
 
 dialog { padding: 22px; max-height: 86dvh; width: min(600px, calc(100% - 28px)); color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 13px; }
 dialog::backdrop { background: #08090bdc; }
@@ -103,10 +111,22 @@ dialog input, dialog textarea, dialog select { width: 100%; min-width: 0; paddin
 .studio-section { border-top: 1px solid var(--line); padding: 10px 0; }
 .studio-section summary { cursor: pointer; font-weight: 750; }
 .studio-section .studio-actions { margin-top: 0; }
+.site-menu { position: fixed; inset: 0 auto 0 0; margin: 0; height: 100dvh; max-height: none; max-width: 100%; width: min(328px, calc(100vw - 42px)); padding: 18px; border: 0; border-right: 1px solid var(--line); border-radius: 0; }
+.site-menu[open] { animation: reveal-menu .2s ease-out; }
+@keyframes reveal-menu { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.drawer-header button { padding: 4px 8px; }
+.site-nav { display: grid; gap: 4px; margin-top: 14px; }
+.site-nav a { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 6px; text-decoration: none; font-weight: 650; }
+.site-nav a:hover { background: var(--raised); }
+.site-nav .support-link { margin-top: 9px; color: var(--background); background: #e5ecfb; }
+.site-nav .support-link:hover { background: #fff; }
 
 @media (max-width: 680px) {
   .shell { width: calc(100% - 28px); }
   .top { min-height: 62px; }
+  .top-left { gap: 6px; }
+  .top .brand { gap: 4px; font-size: .79rem; white-space: nowrap; }
   .hero { min-height: 225px; padding: 24px 16px; }
   .wordmark { font-size: clamp(31px, 9.5vw, 57px); }
   .signal-art { left: 30%; right: -17%; opacity: .73; }

@@ -88,10 +88,8 @@ const newsDate = new Intl.DateTimeFormat('ru-RU', {
 });
 
 function renderNewsList(time) {
-  const active = station.news.filter((item) => item.at + item.seconds * 1000 > time);
-  const last = station.news.at(-1);
-  const items = active.length ? active.slice(0, 4) : last ? [last] : [];
-  const timing = items.map((item) => !active.length ? 'Последний выпуск' : item.at <= time ? 'В эфире' : '');
+  const items = station.news.filter((item) => item.at + item.seconds * 1000 > time).slice(0, 4);
+  const timing = items.map((item) => item.at <= time ? 'В эфире' : '');
   const signature = JSON.stringify([items, timing]);
   if (signature === lastNewsList) return;
   lastNewsList = signature;
