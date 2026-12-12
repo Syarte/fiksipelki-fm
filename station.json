@@ -1,9 +1,16 @@
 {
   "mode": "offline",
-  "updatedAt": 1797088431236,
+  "updatedAt": 1797088504404,
   "startedAt": 0,
   "selectedId": null,
-  "tracks": [],
+  "tracks": [
+    {
+      "id": "f6f6fed8-f840-4bdb-880e-9031c5652156",
+      "title": "Воскресенье, твою мать (1)",
+      "path": "tracks/f6f6fed8-f840-4bdb-880e-9031c5652156.mp3",
+      "seconds": 192.8
+    }
+  ],
   "phase": 0,
   "news": [],
   "intro": {
