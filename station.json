@@ -1,6 +1,6 @@
 {
   "mode": "loop",
-  "updatedAt": 1797097068522,
+  "updatedAt": 1797097707986,
   "startedAt": 1797089378205,
   "selectedId": null,
   "tracks": [
@@ -64,6 +64,19 @@
         "title": "Fixipelki_FM_News_1920_v2",
         "path": "tracks/8e6dec52-5c1c-4240-991d-441b4d85faa5.mp3",
         "seconds": 44.164
+      }
+    },
+    {
+      "id": "554be6ee-885c-464b-b695-204e634b424f",
+      "title": "Погода",
+      "text": "",
+      "at": 1797097725986,
+      "seconds": 47.26,
+      "clip": {
+        "id": "8ca41802-2747-4929-a6d8-448fb2aea670",
+        "title": "Fixipelki_FM_News_2045",
+        "path": "tracks/8ca41802-2747-4929-a6d8-448fb2aea670.mp3",
+        "seconds": 44.86
       }
     }
   ],
