@@ -1,7 +1,7 @@
 {
   "mode": "loop",
-  "updatedAt": 1797088649113,
-  "startedAt": 1797088649113,
+  "updatedAt": 1797088765066,
+  "startedAt": 1797088765066,
   "selectedId": null,
   "tracks": [
     {
@@ -11,12 +11,18 @@
       "seconds": 192.8
     }
   ],
-  "phase": 0,
+  "phase": 115.95300000000002,
   "news": [],
   "intro": {
     "id": "564b2855-f865-46f7-849e-1fff3c4680be",
     "title": "2bfc962f-3ab3-4190-948d-9dd7c6266545",
     "path": "tracks/564b2855-f865-46f7-849e-1fff3c4680be.mp3",
     "seconds": 8.763063
+  },
+  "bumper": {
+    "id": "c4ca1783-1a15-429c-b2a2-9cd6f396c672",
+    "title": "ef-em-promezhutochnyi",
+    "path": "tracks/c4ca1783-1a15-429c-b2a2-9cd6f396c672.mp3",
+    "seconds": 4.8145
   }
 }
