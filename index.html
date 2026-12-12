@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#15131a">
+  <title>FIKSIPELKI FM — DJ Radio for You</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="radio.js" defer></script>
+</head>
+<body>
+  <header class="shell top">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">↯</span> FIKSIPELKI <b>FM</b></a>
+    <button class="studio" id="open-admin" type="button">DJ-студия <span aria-hidden="true">↗</span></button>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="station">
+      <div class="hero-copy">
+        <p class="kicker"><span></span> DJ RADIO FOR YOU</p>
+        <h1 id="station">FIKSIPELKI<br><em>FM</em></h1>
+        <p class="tagline">Включай эфир. Лови свой ритм.</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="orbit"></div><div class="record"><div class="label">F<span>↯</span>M</div></div>
+        <span class="spark one">✦</span><span class="spark two">✷</span><span class="spark three">+</span>
+      </div>
+    </section>
+
+    <section class="console" aria-label="Радиоплеер">
+      <div class="console-main">
+        <button id="play" class="play" type="button" aria-label="Слушать эфир" disabled>▶</button>
+        <div class="now">
+          <p class="eyebrow"><span class="signal" id="signal"></span><span id="mode">Загрузка эфира</span></p>
+          <h2 id="current">FIKSIPELKI FM</h2>
+        </div>
+        <div class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <label class="volume"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="75"></label>
+      </div>
+      <div class="progress-row">
+        <span id="elapsed">0:00</span><progress id="progress" value="0" max="1" aria-label="Воспроизведение"></progress><span id="duration">0:00</span>
+      </div>
+      <p id="listener-status" class="status" role="status"></p>
+      <audio id="audio" preload="metadata" playsinline></audio>
+    </section>
+
+    <section class="queue" aria-labelledby="queue-title">
+      <div class="section-head"><h2 id="queue-title">Плейлист эфира</h2><span id="queue-mode">♪</span></div>
+      <ol id="playlist"></ol>
+    </section>
+    <footer><span>FIKSIPELKI FM</span><span>DJ RADIO FOR YOU</span></footer>
+  </main>
+
+  <dialog id="admin" aria-labelledby="studio-title">
+    <div class="dialog-head"><h2 id="studio-title">DJ-студия</h2><button id="close-admin" type="button" aria-label="Закрыть">✕</button></div>
+    <form id="connect">
+      <p>Подключи репозиторий GitHub и управляй эфиром.</p>
+      <label>Репозиторий <input id="repository" required placeholder="владелец/репозиторий" autocomplete="off" maxlength="150"></label>
+      <label>Токен GitHub <input id="token" type="password" required autocomplete="off" spellcheck="false"></label>
+      <button type="submit">Подключиться</button>
+    </form>
+    <div id="controls" hidden>
+      <div class="studio-actions"><button type="button" id="loop">↻ Запустить по кругу</button><button type="button" id="offline">Остановить эфир</button><button type="button" id="logout">Выйти</button></div>
+      <form id="upload">
+        <label>Загрузить треки <input id="tracks" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*" multiple required></label>
+        <button type="submit">Добавить в плейлист</button>
+      </form>
+      <ol id="admin-list"></ol>
+    </div>
+    <p id="admin-status" class="status" role="status"></p>
+  </dialog>
+</body>
+</html>
+
