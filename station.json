@@ -1,2 +1,15 @@
-{"mode":"offline","updatedAt":0,"startedAt":0,"selectedId":null,"tracks":[]}
-
+{
+  "mode": "offline",
+  "updatedAt": 1797088431236,
+  "startedAt": 0,
+  "selectedId": null,
+  "tracks": [],
+  "phase": 0,
+  "news": [],
+  "intro": {
+    "id": "564b2855-f865-46f7-849e-1fff3c4680be",
+    "title": "2bfc962f-3ab3-4190-948d-9dd7c6266545",
+    "path": "tracks/564b2855-f865-46f7-849e-1fff3c4680be.mp3",
+    "seconds": 8.763063
+  }
+}
