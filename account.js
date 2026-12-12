@@ -9,6 +9,7 @@
   const codeButton = field('send-code');
   const logoutButton = field('account-logout');
   const status = field('account-status');
+  const returnTo = 'https://syarte.github.io/fiksipelki-fm/';
   let config;
   let session;
   let pendingEmail = '';
@@ -93,7 +94,8 @@
     event.preventDefault();
     void run(async () => {
       const email = field('account-email').value.trim();
-      await auth('otp', { email, create_user: true, gotrue_meta_security: {} });
+      const request = 'otp?' + new URLSearchParams({ redirect_to: returnTo });
+      await auth(request, { email, create_user: true, gotrue_meta_security: {} });
       pendingEmail = email;
       status.textContent = 'Проверь почту ' + email + '. Открой ссылку из письма или введи код, если он указан.';
     });
