@@ -1,7 +1,7 @@
 {
-  "mode": "offline",
-  "updatedAt": 1797088504404,
-  "startedAt": 0,
+  "mode": "loop",
+  "updatedAt": 1797088649113,
+  "startedAt": 1797088649113,
   "selectedId": null,
   "tracks": [
     {

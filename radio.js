@@ -27,6 +27,7 @@ let pollGeneration = 0;
 let speaking = false;
 let newsShown = '';
 const soundPreview = new Audio();
+class BranchAdvanced extends Error {}
 
 function formatTime(seconds) {
   const amount = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
@@ -223,6 +224,7 @@ document.addEventListener('visibilitychange', () => {
 async function github(connection, path, method = 'GET', body) {
   const response = await fetch('https://api.github.com/repos/' + connection.repo + path, {
     method,
+    cache: 'no-store',
     headers: {
       Authorization: 'Bearer ' + connection.token,
       Accept: 'application/vnd.github+json',
@@ -237,8 +239,9 @@ async function github(connection, path, method = 'GET', body) {
     if (response.status === 403 && result.message?.includes('Resource not accessible')) {
       throw new Error('GitHub 403. Проверь, что у токена выбран этот репозиторий и разрешено Contents → Read and write. Затем заново подключись к студии.');
     }
-    if (response.status === 409 || response.status === 422) {
-      throw new Error('GitHub не сохранил изменение. Обнови студию и попробуй ещё раз. ' + (result.message || ''));
+    if (method === 'PATCH' && path === '/git/refs/heads/main' &&
+        /not a fast.?forward/i.test(result.message || '')) {
+      throw new BranchAdvanced('Ветка GitHub обновилась во время сохранения.');
     }
     throw new Error('GitHub ' + response.status + '. ' + (result.message || 'Запрос отклонён.'));
   }
@@ -302,26 +305,42 @@ async function runAdmin(action) {
 
 async function publish(change, uploads = []) {
   const connection = session;
-  const commitRef = await github(connection, '/git/ref/heads/main');
-  const head = commitRef.object.sha;
-  const [parent, current] = await Promise.all([
-    github(connection, '/git/commits/' + head), readStation(connection, head)
-  ]);
-  const tree = [];
+  const uploadedTracks = [];
   for (const { track, file } of uploads) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const blob = await github(connection, '/git/blobs', 'POST', { content: base64(bytes), encoding: 'base64' });
-    tree.push({ path: track.path, mode: '100644', type: 'blob', sha: blob.sha });
+    uploadedTracks.push({ path: track.path, mode: '100644', type: 'blob', sha: blob.sha });
   }
-  const next = { ...change(current), updatedAt: Math.max(Date.now(), current.updatedAt + 1) };
-  tree.push({ path: 'station.json', mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n' });
-  const savedTree = await github(connection, '/git/trees', 'POST', { base_tree: parent.tree.sha, tree });
-  const commit = await github(connection, '/git/commits', 'POST', {
-    message: uploads.length ? 'Add tracks to FIKSIPELKI FM' : 'Update FIKSIPELKI FM broadcast',
-    tree: savedTree.sha,
-    parents: [head]
-  });
-  await github(connection, '/git/refs/heads/main', 'PATCH', { sha: commit.sha, force: false });
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const commitRef = await github(connection, '/git/ref/heads/main');
+    const head = commitRef.object.sha;
+    const [parent, current] = await Promise.all([
+      github(connection, '/git/commits/' + head), readStation(connection, head)
+    ]);
+    const next = { ...change(current), updatedAt: Math.max(Date.now(), current.updatedAt + 1) };
+    const tree = [...uploadedTracks, {
+      path: 'station.json', mode: '100644', type: 'blob', content: JSON.stringify(next, null, 2) + '\n'
+    }];
+    const savedTree = await github(connection, '/git/trees', 'POST', { base_tree: parent.tree.sha, tree });
+    const commit = await github(connection, '/git/commits', 'POST', {
+      message: uploads.length ? 'Add tracks to FIKSIPELKI FM' : 'Update FIKSIPELKI FM broadcast',
+      tree: savedTree.sha,
+      parents: [head]
+    });
+    try {
+      await github(connection, '/git/refs/heads/main', 'PATCH', { sha: commit.sha, force: false });
+    } catch (error) {
+      if (error instanceof BranchAdvanced) continue;
+      throw error;
+    }
+    applyPublishedState(connection, next);
+    return;
+  }
+  throw new Error('Эфир несколько раз изменился во время сохранения. Нажми кнопку ещё раз.');
+}
+
+function applyPublishedState(connection, next) {
   connection.state = next;
   if (rawBase && connection.repo.toLowerCase() === pagesRepo.toLowerCase()) {
     pollGeneration++;
