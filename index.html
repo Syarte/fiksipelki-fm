@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#15131a">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="program.js" defer></script>
-  <script src="radio.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=studio-2">
+  <script src="program.js?v=studio-2" defer></script>
+  <script src="radio.js?v=studio-2" defer></script>
 </head>
 <body>
   <header class="shell top">
@@ -64,7 +64,7 @@
       <p>Подключи репозиторий GitHub и управляй эфиром.</p>
       <label>Репозиторий <input id="repository" required placeholder="владелец/репозиторий" autocomplete="off" maxlength="150"></label>
       <label>Токен GitHub <input id="token" type="password" required autocomplete="off" spellcheck="false"></label>
-      <button type="submit">Подключиться</button>
+      <button id="connect-submit" type="submit" disabled>Подключиться</button>
     </form>
     <div id="controls" hidden>
       <div class="studio-actions"><button type="button" id="loop">↻ Запустить по кругу</button><button type="button" id="offline">Остановить эфир</button><button type="button" id="logout">Выйти</button></div>
@@ -101,6 +101,33 @@
     </div>
     <p id="admin-status" class="status" role="status"></p>
   </dialog>
+  <script>
+    (() => {
+      const studio = document.getElementById('admin');
+      const repo = document.getElementById('repository');
+      const message = document.getElementById('admin-status');
+      document.getElementById('open-admin').addEventListener('click', () => {
+        if (!repo.value && location.hostname.endsWith('.github.io')) {
+          const owner = location.hostname.slice(0, -'.github.io'.length);
+          const project = location.pathname.split('/')[1];
+          repo.value = owner + '/' + (!project || project === 'index.html' ? location.hostname : project);
+        }
+        if (typeof studio.showModal === 'function') {
+          if (!studio.open) studio.showModal();
+        } else {
+          studio.setAttribute('open', '');
+        }
+        if (studio.dataset.ready !== 'true' && document.readyState === 'complete') {
+          message.textContent = 'Скрипт студии не загрузился. Обнови страницу и попробуй снова.';
+        }
+      });
+      document.getElementById('close-admin').addEventListener('click', () => {
+        if (typeof studio.close === 'function') studio.close();
+        else studio.removeAttribute('open');
+        document.getElementById('token').value = '';
+      });
+    })();
+  </script>
 </body>
 </html>
 

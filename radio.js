@@ -384,11 +384,6 @@ function refreshMusicPhase(state, next, time = Date.now()) {
   return next;
 }
 
-get('open-admin').addEventListener('click', () => {
-  get('repository').value ||= pagesRepo;
-  dialog.showModal();
-});
-get('close-admin').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => { get('token').value = ''; });
 get('connect').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -513,6 +508,8 @@ get('sound-preview').addEventListener('click', () => {
   soundPreview.play().catch(() => { get('admin-status').textContent = 'Не удалось воспроизвести звук.'; });
 });
 dialog.addEventListener('close', () => soundPreview.pause());
+dialog.dataset.ready = 'true';
+get('connect-submit').disabled = false;
 
 renderQueue();
 void refresh();
