@@ -3,29 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#15131a">
+  <meta name="theme-color" content="#0e1014">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
-  <link rel="stylesheet" href="style.css?v=studio-2">
+  <link rel="stylesheet" href="style.css?v=on-air">
   <script src="program.js?v=studio-2" defer></script>
-  <script src="radio.js?v=studio-3" defer></script>
+  <script src="radio.js?v=on-air" defer></script>
 </head>
 <body>
   <header class="shell top">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true">↯</span> FIKSIPELKI <b>FM</b></a>
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FIKSIPELKI FM</a>
     <button class="studio" id="open-admin" type="button">DJ-студия <span aria-hidden="true">↗</span></button>
   </header>
 
   <main class="shell">
+    <div class="broadcast">
     <section class="hero" aria-labelledby="station">
       <div class="hero-copy">
-        <p class="kicker"><span></span> DJ RADIO FOR YOU</p>
-        <h1 id="station">FIKSIPELKI<br><em>FM</em></h1>
-        <p class="tagline">Включай эфир. Лови свой ритм.</p>
+        <h1 id="station" class="wordmark">FIKSIPELKI <span>FM</span></h1>
+        <p class="kicker">DJ RADIO FOR YOU</p>
       </div>
-      <div class="art" aria-hidden="true">
-        <div class="orbit"></div><div class="record"><div class="label">F<span>↯</span>M</div></div>
-        <span class="spark one">✦</span><span class="spark two">✷</span><span class="spark three">+</span>
-      </div>
+      <div class="signal-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
     <section class="console" aria-label="Радиоплеер">
@@ -44,6 +41,7 @@
       <p id="listener-status" class="status" role="status"></p>
       <audio id="audio" preload="metadata" playsinline></audio>
     </section>
+    </div>
 
     <article id="news-card" class="news-card" hidden>
       <p class="eyebrow">Новости FIKSIPELKI FM</p>
@@ -51,11 +49,16 @@
       <p id="news-text"></p>
     </article>
 
-    <section class="queue" aria-labelledby="queue-title">
-      <div class="section-head"><h2 id="queue-title">Плейлист эфира</h2><span id="queue-mode">♪</span></div>
-      <ol id="playlist"></ol>
-    </section>
-    <footer><span>FIKSIPELKI FM</span><span>DJ RADIO FOR YOU</span></footer>
+    <div class="lineup">
+      <section class="queue" aria-labelledby="queue-title">
+        <div class="section-head"><h2 id="queue-title">Следующие песни</h2><span id="queue-mode"></span></div>
+        <ol id="playlist"></ol>
+      </section>
+      <section class="queue news-queue" aria-labelledby="news-queue-title">
+        <div class="section-head"><h2 id="news-queue-title">Ближайшие новости</h2></div>
+        <ol id="upcoming-news"></ol>
+      </section>
+    </div>
   </main>
 
   <dialog id="admin" aria-labelledby="studio-title">

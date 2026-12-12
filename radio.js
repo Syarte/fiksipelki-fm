@@ -18,7 +18,6 @@ let station = empty;
 let ready = false;
 let listening = false;
 let activeKey = '';
-let renderedTrack = '';
 let pendingSeek = null;
 let updating = false;
 let session = null;
@@ -26,6 +25,8 @@ let busy = false;
 let pollGeneration = 0;
 let speaking = false;
 let newsShown = '';
+let lastQueue = '';
+let lastNewsList = '';
 const soundPreview = new Audio();
 class BranchAdvanced extends Error {}
 
@@ -41,21 +42,74 @@ function element(tag, className, value) {
   return item;
 }
 
-function renderQueue() {
+function upcomingSongs(data, time, now) {
+  if (data.mode === 'offline') return [];
+  const slots = musicProgram(data);
+  if (!slots.length) return [];
+  const duration = programLength(data);
+  const elapsed = musicClock(data, time);
+  if (data.mode === 'manual' && elapsed >= duration) return [];
+  let remainder = elapsed % duration;
+  const index = slots.findIndex(({ track }) => {
+    if (remainder < track.seconds) return true;
+    remainder -= track.seconds;
+    return false;
+  });
+  const start = index + (now?.kind === 'song' ? 1 : 0);
+  const next = slots.slice(start);
+  if (data.mode === 'loop') next.push(...slots.slice(0, start));
+  return next.filter(({ kind }) => kind === 'song').map(({ track }) => track);
+}
+
+function renderQueue(tracks) {
+  const signature = JSON.stringify(tracks);
+  if (signature === lastQueue) return;
+  lastQueue = signature;
   const list = get('playlist');
   list.replaceChildren();
-  if (!station.tracks.length) {
-    list.append(element('li', 'empty', 'Здесь появятся треки, которые загрузит DJ.'));
+  if (!tracks.length) {
+    list.append(element('li', 'empty', 'Следующие песни пока не запланированы.'));
     return;
   }
-  station.tracks.forEach((track, index) => {
+  tracks.forEach((track, index) => {
     const row = element('li', '', '');
-    row.dataset.track = track.id;
     row.append(element('span', 'track-index', String(index + 1).padStart(2, '0')),
       element('span', 'track-title', track.title),
       element('span', 'track-time', formatTime(track.seconds)));
     list.append(row);
   });
+}
+
+const newsTime = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit'
+});
+const newsDate = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow', day: 'numeric', month: 'short'
+});
+
+function renderNewsList(time) {
+  const active = station.news.filter((item) => item.at + item.seconds * 1000 > time);
+  const last = station.news.at(-1);
+  const items = active.length ? active.slice(0, 4) : last ? [last] : [];
+  const timing = items.map((item) => !active.length ? 'Последний выпуск' : item.at <= time ? 'В эфире' : '');
+  const signature = JSON.stringify([items, timing]);
+  if (signature === lastNewsList) return;
+  lastNewsList = signature;
+  const list = get('upcoming-news');
+  list.replaceChildren();
+  if (!items.length) {
+    list.append(element('li', 'empty', 'Новые выпуски пока не запланированы.'));
+    return;
+  }
+  for (const [index, item] of items.entries()) {
+    const row = element('li', '', '');
+    const stamp = element('time', 'news-time', newsTime.format(item.at));
+    stamp.dateTime = new Date(item.at).toISOString();
+    stamp.title = newsDate.format(item.at) + ' · ' + newsTime.format(item.at) + ' МСК';
+    row.append(stamp, element('span', 'track-title', item.title));
+    if (timing[index]) row.append(element('span', 'news-timing', timing[index]));
+    list.append(row);
+  }
 }
 
 function setPlayingUI() {
@@ -96,15 +150,17 @@ function seek(offset) {
 }
 
 function render(force = false) {
-  const now = onAir(station);
+  const time = Date.now();
+  const now = onAir(station, time);
   const track = now?.track;
   const status = get('listener-status');
   const labels = { intro: 'Заставка', bumper: 'Джингл', news: 'Новости в эфире', song: 'В эфире' };
   get('mode').textContent = !ready ? 'Подключение' : labels[now?.kind] || 'Эфир выключен';
   get('signal').classList.toggle('live', Boolean(track));
   get('current').textContent = now?.news?.title || track?.title || 'FIKSIPELKI FM';
-  get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу'
-    : now?.kind === 'news' ? 'Новости' : track ? 'Выбор DJ' : 'Эфир закрыт';
+  get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу' : '';
+  renderQueue(upcomingSongs(station, time, now));
+  renderNewsList(time);
   if (newsShown !== (now?.news?.id || '')) {
     newsShown = now?.news?.id || '';
     get('news-card').hidden = !newsShown;
@@ -116,14 +172,6 @@ function render(force = false) {
   get('progress').value = now?.offset || 0;
   get('elapsed').textContent = formatTime(now?.offset);
   get('duration').textContent = formatTime(track?.seconds);
-  const songId = now?.kind === 'song' ? track.id : '';
-  if (renderedTrack !== songId || force) {
-    renderedTrack = songId;
-    for (const row of get('playlist').children) {
-      row.classList.toggle('active', Boolean(songId && row.dataset.track === songId));
-    }
-  }
-
   if (!track || !listening) {
     if (activeKey) {
       audio.pause();
@@ -186,10 +234,7 @@ async function refresh() {
     const next = validate(await response.json());
     if (generation !== pollGeneration || next.updatedAt < station.updatedAt) return;
     ready = true;
-    if (JSON.stringify(next) !== JSON.stringify(station)) {
-      station = next;
-      renderQueue();
-    }
+    if (JSON.stringify(next) !== JSON.stringify(station)) station = next;
     if (!listening) get('listener-status').textContent = '';
   } catch {
     if (!ready) get('listener-status').textContent = 'Не удалось загрузить эфир. Повторяем подключение.';
@@ -346,7 +391,6 @@ function applyPublishedState(connection, next) {
     pollGeneration++;
     station = next;
     ready = true;
-    renderQueue();
     render();
   }
 }
@@ -530,7 +574,7 @@ dialog.addEventListener('close', () => soundPreview.pause());
 dialog.dataset.ready = 'true';
 get('connect-submit').disabled = false;
 
-renderQueue();
+render();
 void refresh();
 setInterval(() => void refresh(), 15000);
 setInterval(() => render(), 500);
