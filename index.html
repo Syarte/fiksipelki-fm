@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#15131a">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
   <link rel="stylesheet" href="style.css">
+  <script src="program.js" defer></script>
   <script src="radio.js" defer></script>
 </head>
 <body>
@@ -44,6 +45,12 @@
       <audio id="audio" preload="metadata" playsinline></audio>
     </section>
 
+    <article id="news-card" class="news-card" hidden>
+      <p class="eyebrow">Новости FIKSIPELKI FM</p>
+      <h2 id="news-title"></h2>
+      <p id="news-text"></p>
+    </article>
+
     <section class="queue" aria-labelledby="queue-title">
       <div class="section-head"><h2 id="queue-title">Плейлист эфира</h2><span id="queue-mode">♪</span></div>
       <ol id="playlist"></ol>
@@ -66,6 +73,31 @@
         <button type="submit">Добавить в плейлист</button>
       </form>
       <ol id="admin-list"></ol>
+      <details class="studio-section" open>
+        <summary>Новости</summary>
+        <form id="news-form">
+          <label>Заголовок <input id="news-headline" maxlength="100" required></label>
+          <label>Текст выпуска <textarea id="news-copy" rows="3" maxlength="600" placeholder="Напиши текст для озвучки или приложи готовую запись"></textarea></label>
+          <label>Аудиозапись выпуска <input id="news-file" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*"></label>
+          <div class="studio-actions">
+            <button type="submit" value="next">В ближайший эфир</button>
+            <button type="submit" value="random">В случайный момент</button>
+          </div>
+        </form>
+        <p id="news-schedule" class="status"></p>
+      </details>
+      <details class="studio-section">
+        <summary>Заставка и джингл</summary>
+        <form id="sound-form">
+          <label>Звук <select id="sound-type"><option value="intro">Заставка</option><option value="bumper">Между песнями</option></select></label>
+          <label>Файл <input id="sound-file" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*"></label>
+          <div class="studio-actions">
+            <button type="submit">Заменить звук</button>
+            <button type="button" id="sound-preview">Прослушать</button>
+            <button type="button" id="sound-default">Вернуть встроенный</button>
+          </div>
+        </form>
+      </details>
     </div>
     <p id="admin-status" class="status" role="status"></p>
   </dialog>

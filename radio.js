@@ -2,10 +2,9 @@ const get = (id) => document.getElementById(id);
 const audio = get('audio');
 const play = get('play');
 const dialog = get('admin');
-const empty = { mode: 'offline', updatedAt: 0, startedAt: 0, selectedId: null, tracks: [] };
+const empty = validate({ mode: 'offline', updatedAt: 0, startedAt: 0, selectedId: null, tracks: [] });
 const repoPattern = /^[\w.-]+\/[\w.-]+$/;
 const extensions = /\.(mp3|wav|ogg|opus|m4a|aac|flac)$/i;
-const trackPath = /^tracks\/[a-f0-9-]{36}\.(mp3|wav|ogg|opus|m4a|aac|flac)$/;
 const pagesRepo = location.hostname.endsWith('.github.io')
   ? location.hostname.replace(/\.github\.io$/, '') + '/' +
     (location.pathname.split('/')[1]?.replace(/^index\.html$/, '') || location.hostname)
@@ -25,35 +24,9 @@ let updating = false;
 let session = null;
 let busy = false;
 let pollGeneration = 0;
-
-function validate(value) {
-  if (!value || !['offline', 'loop', 'manual'].includes(value.mode) ||
-      !Number.isFinite(value.updatedAt) ||
-      !Number.isFinite(value.startedAt) || !Array.isArray(value.tracks) ||
-      value.tracks.some((track) => !track || typeof track.id !== 'string' ||
-        typeof track.title !== 'string' || !trackPath.test(track.path) ||
-        !Number.isFinite(track.seconds) || track.seconds <= 0)) {
-    throw new Error('Файл эфира имеет неверный формат.');
-  }
-  return value;
-}
-
-function onAir(data, time = Date.now()) {
-  const { tracks, mode, selectedId, startedAt } = data;
-  if (!tracks.length || mode === 'offline' || time < startedAt) return null;
-  const elapsed = (time - startedAt) / 1000;
-  if (mode === 'manual') {
-    const track = tracks.find((item) => item.id === selectedId);
-    return track && elapsed < track.seconds ? { track, offset: elapsed } : null;
-  }
-  const total = tracks.reduce((sum, track) => sum + track.seconds, 0);
-  let offset = elapsed % total;
-  for (const track of tracks) {
-    if (offset < track.seconds) return { track, offset };
-    offset -= track.seconds;
-  }
-  return { track: tracks[0], offset: 0 };
-}
+let speaking = false;
+let newsShown = '';
+const soundPreview = new Audio();
 
 function formatTime(seconds) {
   const amount = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
@@ -85,10 +58,32 @@ function renderQueue() {
 }
 
 function setPlayingUI() {
-  const playing = listening && !audio.paused;
+  const playing = listening && (!audio.paused || speaking);
   get('audio').closest('.console').classList.toggle('playing', playing);
   play.textContent = listening ? 'Ⅱ' : '▶';
   play.setAttribute('aria-label', listening ? 'Выключить звук эфира' : 'Слушать эфир');
+}
+
+function stopVoice() {
+  if (!speaking) return;
+  speaking = false;
+  window.speechSynthesis?.cancel();
+}
+
+function speakNews(news) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+  const speech = new SpeechSynthesisUtterance(news.text || news.title);
+  speech.lang = 'ru-RU';
+  speech.volume = Number(get('volume').value) / 100;
+  const voice = speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith('ru'));
+  if (voice) speech.voice = voice;
+  speaking = true;
+  speech.onend = speech.onerror = () => {
+    speaking = false;
+    setPlayingUI();
+  };
+  speechSynthesis.speak(speech);
+  return true;
 }
 
 function seek(offset) {
@@ -103,25 +98,35 @@ function render(force = false) {
   const now = onAir(station);
   const track = now?.track;
   const status = get('listener-status');
-  get('mode').textContent = !ready ? 'Подключение' : track ? 'В эфире' : 'Эфир выключен';
+  const labels = { intro: 'Заставка', bumper: 'Джингл', news: 'Новости в эфире', song: 'В эфире' };
+  get('mode').textContent = !ready ? 'Подключение' : labels[now?.kind] || 'Эфир выключен';
   get('signal').classList.toggle('live', Boolean(track));
-  get('current').textContent = track?.title || 'FIKSIPELKI FM';
-  get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу' : track ? 'Выбор DJ' : 'Эфир закрыт';
+  get('current').textContent = now?.news?.title || track?.title || 'FIKSIPELKI FM';
+  get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу'
+    : now?.kind === 'news' ? 'Новости' : track ? 'Выбор DJ' : 'Эфир закрыт';
+  if (newsShown !== (now?.news?.id || '')) {
+    newsShown = now?.news?.id || '';
+    get('news-card').hidden = !newsShown;
+    get('news-title').textContent = now?.news?.title || '';
+    get('news-text').textContent = now?.news?.text || '';
+  }
   play.disabled = !ready || (!track && !listening);
   get('progress').max = track?.seconds || 1;
   get('progress').value = now?.offset || 0;
   get('elapsed').textContent = formatTime(now?.offset);
   get('duration').textContent = formatTime(track?.seconds);
-  if (renderedTrack !== (track?.id || '') || force) {
-    renderedTrack = track?.id || '';
+  const songId = now?.kind === 'song' ? track.id : '';
+  if (renderedTrack !== songId || force) {
+    renderedTrack = songId;
     for (const row of get('playlist').children) {
-      row.classList.toggle('active', Boolean(track && row.dataset.track === track.id));
+      row.classList.toggle('active', Boolean(songId && row.dataset.track === songId));
     }
   }
 
   if (!track || !listening) {
     if (activeKey) {
       audio.pause();
+      stopVoice();
       activeKey = '';
       pendingSeek = null;
     }
@@ -129,12 +134,22 @@ function render(force = false) {
     return;
   }
 
-  const key = track.id + ':' + station.startedAt;
+  const key = now.key;
+  const textOnly = Boolean(now.news && !track.path && !track.sound);
   if (key !== activeKey || force) {
-    const url = new URL(track.path, rawBase || location.href).href;
+    stopVoice();
     activeKey = key;
-    pendingSeek = key;
     status.textContent = '';
+    if (textOnly) {
+      audio.pause();
+      pendingSeek = null;
+      if (!speakNews(now.news)) status.textContent = 'Текст новости доступен под плеером.';
+      setPlayingUI();
+      return;
+    }
+
+    const url = track.sound ? soundUrl(track.sound) : new URL(track.path, rawBase || location.href).href;
+    pendingSeek = key;
     if (audio.src !== url) audio.src = url;
     if (audio.readyState >= 1) {
       seek(now.offset);
@@ -148,7 +163,7 @@ function render(force = false) {
       status.textContent = 'Звук не запустился. Нажми ▶, чтобы попробовать снова.';
       render();
     });
-  } else if (audio.readyState >= 1 && (audio.ended || Math.abs(audio.currentTime - now.offset) > 2)) {
+  } else if (!textOnly && audio.readyState >= 1 && (audio.ended || Math.abs(audio.currentTime - now.offset) > 2)) {
     seek(now.offset);
     if (audio.paused) audio.play().catch(() => {});
   }
@@ -219,6 +234,9 @@ async function github(connection, path, method = 'GET', body) {
   });
   const result = await response.json();
   if (!response.ok) {
+    if (response.status === 403 && result.message?.includes('Resource not accessible')) {
+      throw new Error('GitHub 403. Проверь, что у токена выбран этот репозиторий и разрешено Contents → Read and write. Затем заново подключись к студии.');
+    }
     if (response.status === 409 || response.status === 422) {
       throw new Error('GitHub не сохранил изменение. Обнови студию и попробуй ещё раз. ' + (result.message || ''));
     }
@@ -257,6 +275,12 @@ function drawAdmin() {
     list.append(row);
   }
   get('loop').disabled = !session.state.tracks.length;
+  const scheduled = session.state.news.filter((item) => item.at + item.seconds * 1000 > Date.now());
+  const next = scheduled[0];
+  get('news-schedule').textContent = next
+    ? 'Ближайший выпуск · ' + new Date(next.at).toLocaleTimeString('ru-RU') + ' · ' + next.title +
+      (scheduled.length > 1 ? ' · в очереди ' + scheduled.length : '')
+    : '';
 }
 
 async function runAdmin(action) {
@@ -329,6 +353,37 @@ function durationOf(file) {
   });
 }
 
+async function prepareClip(file) {
+  const extension = file.name.match(extensions)?.[0].toLowerCase();
+  if (!extension || !file.size || file.size > 15 * 1024 * 1024) {
+    throw new Error('Нужен аудиофайл до 15 МБ. Лучше всего MP3.');
+  }
+  const id = crypto.randomUUID();
+  const track = { id, title: file.name.slice(0, -extension.length), path: 'tracks/' + id + extension,
+    seconds: await durationOf(file) };
+  return { file, track };
+}
+
+function refreshMusicPhase(state, next, time = Date.now()) {
+  const length = programLength(state);
+  if (state.mode !== 'loop' || !length) return next;
+  const offset = musicClock(state, time) % length;
+  const before = musicProgram(state);
+  const after = musicProgram(next);
+  let previous = 0;
+  let current = 0;
+  for (const [index, slot] of before.entries()) {
+    if (offset < previous + slot.track.seconds) {
+      const progress = (offset - previous) / slot.track.seconds;
+      return { ...next, startedAt: time, phase: current + progress * after[index].track.seconds,
+        news: next.news.filter((item) => item.at + item.seconds * 1000 > time) };
+    }
+    previous += slot.track.seconds;
+    current += after[index].track.seconds;
+  }
+  return next;
+}
+
 get('open-admin').addEventListener('click', () => {
   get('repository').value ||= pagesRepo;
   dialog.showModal();
@@ -366,28 +421,12 @@ get('upload').addEventListener('submit', (event) => {
     if (!files.length || files.length > 10) throw new Error('Выбери от 1 до 10 треков.');
     const uploads = [];
     for (const file of files) {
-      const extension = file.name.match(extensions)?.[0].toLowerCase();
-      if (!extension || !file.size || file.size > 15 * 1024 * 1024) {
-        throw new Error('Нужен аудиофайл до 15 МБ. Лучше всего MP3.');
-      }
-      const id = crypto.randomUUID();
-      uploads.push({ file, track: { id, title: file.name.slice(0, -extension.length),
-        path: 'tracks/' + id + extension, seconds: await durationOf(file) } });
+      uploads.push(await prepareClip(file));
     }
     status.textContent = 'Загружаем треки в GitHub…';
-    await publish((state) => {
-      const now = onAir(state);
-      let { startedAt } = state;
-      if (state.mode === 'loop' && now) {
-        let offset = now.offset;
-        for (const track of state.tracks) {
-          if (track.id === now.track.id) break;
-          offset += track.seconds;
-        }
-        startedAt = Math.round(Date.now() - offset * 1000);
-      }
-      return { ...state, startedAt, tracks: [...state.tracks, ...uploads.map(({ track }) => track)] };
-    }, uploads);
+    await publish((state) => refreshMusicPhase(state, {
+      ...state, tracks: [...state.tracks, ...uploads.map(({ track }) => track)]
+    }), uploads);
     input.value = '';
     status.textContent = publishedMessage;
   });
@@ -400,7 +439,9 @@ function changeMode(mode, selectedId = null) {
       if (mode === 'manual' && !state.tracks.some(({ id }) => id === selectedId)) {
         throw new Error('Этого трека больше нет в плейлисте.');
       }
-      return { ...state, startedAt: Date.now(), selectedId, mode };
+      const time = Date.now();
+      const news = mode === 'offline' ? [] : state.news.filter((item) => item.at + item.seconds * 1000 > time);
+      return { ...state, startedAt: time, selectedId, mode, phase: 0, news };
     });
     status.textContent = publishedMessage;
   });
@@ -412,6 +453,66 @@ get('admin-list').addEventListener('click', (event) => {
   const button = event.target.closest('button[data-id]');
   if (button) changeMode('manual', button.dataset.id);
 });
+
+get('news-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const random = event.submitter?.value === 'random';
+  void runAdmin(async (status) => {
+    const title = get('news-headline').value.trim();
+    const text = get('news-copy').value.trim();
+    const file = get('news-file').files[0];
+    if (!title || !(text || file)) throw new Error('Добавь заголовок и текст или аудиозапись новости.');
+    const upload = file ? await prepareClip(file) : null;
+    const readSeconds = Math.max(12, Math.ceil(text.length / 9) + 4);
+    const seconds = themeSounds.news.seconds + (upload ? upload.track.seconds : readSeconds);
+    if (seconds > 180) throw new Error('Запись новости должна быть короче трёх минут.');
+    const delay = random ? 45 + Math.floor(Math.random() * 76) : 18;
+    let scheduled;
+    await publish((state) => {
+      let at = Date.now() + delay * 1000;
+      for (const item of state.news) {
+        const end = item.at + item.seconds * 1000;
+        if (at < end + 1000 && at + seconds * 1000 > item.at - 1000) at = Math.ceil(end + 1000);
+      }
+      scheduled = { id: crypto.randomUUID(), title, text, at, seconds, clip: upload?.track || null };
+      return { ...state, news: [...state.news, scheduled].sort((a, b) => a.at - b.at) };
+    }, upload ? [upload] : []);
+    event.target.reset();
+    status.textContent = 'Новость запланирована на ' + new Date(scheduled.at).toLocaleTimeString('ru-RU') + '.';
+  });
+});
+
+get('sound-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  void runAdmin(async (status) => {
+    const kind = get('sound-type').value;
+    const file = get('sound-file').files[0];
+    if (!file) throw new Error('Выбери аудиофайл для загрузки.');
+    const upload = await prepareClip(file);
+    if (upload.track.seconds > 30) throw new Error('Заставка или джингл должны быть до 30 секунд.');
+    await publish((state) => refreshMusicPhase(state, { ...state, [kind]: upload.track }), [upload]);
+    get('sound-file').value = '';
+    status.textContent = publishedMessage;
+  });
+});
+
+get('sound-default').addEventListener('click', () => {
+  void runAdmin(async (status) => {
+    const kind = get('sound-type').value;
+    await publish((state) => refreshMusicPhase(state, { ...state, [kind]: null }));
+    status.textContent = 'Встроенный звук восстановлен.';
+  });
+});
+
+get('sound-preview').addEventListener('click', () => {
+  if (!session) return;
+  const kind = get('sound-type').value;
+  const custom = session.state[kind];
+  soundPreview.src = custom ? new URL(custom.path, rawBase || location.href).href : soundUrl(kind);
+  soundPreview.volume = Number(get('volume').value) / 100;
+  soundPreview.play().catch(() => { get('admin-status').textContent = 'Не удалось воспроизвести звук.'; });
+});
+dialog.addEventListener('close', () => soundPreview.pause());
 
 renderQueue();
 void refresh();
