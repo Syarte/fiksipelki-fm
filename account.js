@@ -14,6 +14,11 @@
   let pendingEmail = '';
   let sending = false;
 
+  const callback = new URLSearchParams(location.hash.slice(1));
+  const callbackToken = callback.get('access_token');
+  const callbackError = callback.get('error_code') || callback.get('error');
+  if (callbackToken || callbackError) history.replaceState(null, '', location.pathname + location.search);
+
   const configReady = fetch('./account-config.json', { cache: 'no-store' }).then(async (response) => {
     if (!response.ok) return;
     const data = await response.json();
@@ -33,7 +38,8 @@
     const headers = { apikey: config.publishableKey, 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(config.url + '/auth/v1/' + path, {
-      method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(15000)
+      method: body === undefined ? 'GET' : 'POST',
+      headers, body: JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(15000)
     });
     if (response.status === 429) throw new Error('Слишком много попыток. Попробуй чуть позже.');
     if (!response.ok) {
@@ -67,13 +73,29 @@
     drawAccount();
   });
   field('close-account').addEventListener('click', () => dialog.close());
+  if (callbackToken || callbackError) {
+    void configReady.then(() => {
+      if (!dialog.open) dialog.showModal();
+      if (!config || callbackError || !callbackToken) {
+        status.textContent = 'Ссылка входа не сработала. Запроси новое письмо.';
+        drawAccount();
+        return;
+      }
+      void run(async () => {
+        const user = await auth('user', undefined, callbackToken);
+        if (!user.email) throw new Error('Не удалось подтвердить вход.');
+        session = { email: user.email, token: callbackToken };
+        status.textContent = 'Ты вошёл как ' + session.email + '.';
+      });
+    });
+  }
   emailForm.addEventListener('submit', (event) => {
     event.preventDefault();
     void run(async () => {
       const email = field('account-email').value.trim();
       await auth('otp', { email, create_user: true, gotrue_meta_security: {} });
       pendingEmail = email;
-      status.textContent = 'Код отправлен на ' + email + '.';
+      status.textContent = 'Проверь почту ' + email + '. Открой ссылку из письма или введи код, если он указан.';
     });
   });
   codeForm.addEventListener('submit', (event) => {
