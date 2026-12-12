@@ -27,6 +27,7 @@ let speaking = false;
 let newsShown = '';
 let lastQueue = '';
 let lastNewsList = '';
+let currentCover = '';
 const soundPreview = new Audio();
 class BranchAdvanced extends Error {}
 
@@ -73,11 +74,30 @@ function renderQueue(tracks) {
   }
   tracks.forEach((track, index) => {
     const row = element('li', '', '');
-    row.append(element('span', 'track-index', String(index + 1).padStart(2, '0')),
+    const art = coverInfo(track, 'song');
+    const cover = element('span', 'cover cover--' + art.style, art.symbol);
+    cover.setAttribute('aria-hidden', 'true');
+    row.append(element('span', 'track-index', String(index + 1).padStart(2, '0')), cover,
       element('span', 'track-title', track.title),
       element('span', 'track-time', formatTime(track.seconds)));
     list.append(row);
   });
+}
+
+function coverInfo(track, kind) {
+  if (track?.cover === 'blue' || track?.cover === 'violet') return { style: track.cover, symbol: '?' };
+  if (kind === 'song') return { style: 'music', symbol: '♪' };
+  if (kind === 'news') return { style: 'station', symbol: 'Н' };
+  return { style: 'station', symbol: 'FM' };
+}
+
+function renderCurrentCover(track, kind) {
+  const art = coverInfo(track, kind);
+  if (currentCover === art.style + art.symbol) return;
+  currentCover = art.style + art.symbol;
+  const cover = get('current-cover');
+  cover.className = 'cover cover--' + art.style;
+  cover.textContent = art.symbol;
 }
 
 const newsTime = new Intl.DateTimeFormat('ru-RU', {
@@ -113,8 +133,10 @@ function renderNewsList(time) {
 function setPlayingUI() {
   const playing = listening && (!audio.paused || speaking);
   get('audio').closest('.console').classList.toggle('playing', playing);
-  play.textContent = listening ? 'Ⅱ' : '▶';
-  play.setAttribute('aria-label', listening ? 'Выключить звук эфира' : 'Слушать эфир');
+  play.textContent = listening ? '■' : '▶';
+  const label = listening ? 'Остановить звук' : 'Слушать эфир';
+  play.setAttribute('aria-label', label);
+  play.title = label;
 }
 
 function stopVoice() {
@@ -156,6 +178,7 @@ function render(force = false) {
   get('mode').textContent = !ready ? 'Подключение' : labels[now?.kind] || 'Эфир выключен';
   get('signal').classList.toggle('live', Boolean(track));
   get('current').textContent = now?.news?.title || track?.title || 'FIKSIPELKI FM';
+  renderCurrentCover(track, now?.kind);
   get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу' : '';
   renderQueue(upcomingSongs(station, time, now));
   renderNewsList(time);

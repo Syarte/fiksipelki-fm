@@ -12,7 +12,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; color: var(--text); background: var(--background); }
+body { margin: 0; padding-bottom: calc(132px + env(safe-area-inset-bottom)); color: var(--text); background: var(--background); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .48; cursor: default; }
@@ -49,12 +49,20 @@ h1, h2, p { margin: 0; }
 .signal-art i:nth-child(5n) { height: 91%; }
 .signal-art i:nth-child(7n) { height: 105%; }
 
-.console { padding: 19px clamp(16px, 3vw, 30px) 17px; background: var(--surface); border-top: 1px solid var(--line); }
+.player-dock { position: fixed; z-index: 3; inset: auto 0 0; padding: 0 0 env(safe-area-inset-bottom); background: #14171f; border-top: 1px solid var(--line); box-shadow: 0 -12px 30px #0005; }
+.console { padding: 13px 0 11px; }
 .console-main { display: flex; align-items: center; gap: 18px; }
-.play { display: grid; place-items: center; flex: none; width: 53px; height: 53px; padding: 0; background: #fff; color: #141721; border: 0; border-radius: 50%; font-size: 19px; }
+.play { display: grid; place-items: center; flex: none; width: 43px; height: 43px; padding: 0; background: #fff; color: #141721; border: 0; border-radius: 50%; font-size: 16px; }
 .play:hover:not(:disabled) { background: #dce5ff; }
 .now { flex: 1; min-width: 0; }
-.now h2 { font-size: clamp(17px, 3vw, 23px); line-height: 1.25; overflow-wrap: anywhere; }
+.now h2 { font-size: clamp(15px, 3vw, 21px); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover { display: inline-grid; place-items: center; isolation: isolate; position: relative; overflow: hidden; flex: none; width: 37px; height: 37px; border: 1px solid #ffffff38; border-radius: 7px; color: #fff; font: 850 1.4rem/1 system-ui, sans-serif; }
+.cover::before { content: ''; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(130deg, transparent 0 6px, #ffffff15 6px 7px); }
+.cover--blue { background: radial-gradient(circle at 18% 0, #617cbf, #253b70 70%); }
+.cover--violet { background: radial-gradient(circle at 90% 15%, #ae79cc, #463060 69%); }
+.cover--music, .cover--station { background: radial-gradient(circle at 35% 12%, #607089, #282e3a 75%); }
+.cover--station { font-size: .75rem; letter-spacing: -.04em; }
+.console .cover { width: 45px; height: 45px; }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--muted); text-transform: uppercase; }
 .signal { height: 7px; width: 7px; border-radius: 50%; background: #9198a9; }
 .signal.live { background: var(--live); }
@@ -68,7 +76,7 @@ h1, h2, p { margin: 0; }
 @keyframes meter { to { transform: scaleY(.32); } }
 .volume { display: grid; gap: 2px; font-size: .75rem; color: var(--muted); }
 .volume input { width: 102px; margin: 0; accent-color: #fff; }
-.progress-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); font: 12px ui-monospace, Consolas, monospace; }
+.progress-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; color: var(--muted); font: 12px ui-monospace, Consolas, monospace; }
 .progress-row progress { flex: 1; min-width: 0; height: 4px; appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: var(--line); accent-color: #fff; }
 progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: #fff; }
@@ -131,8 +139,10 @@ dialog input, dialog textarea, dialog select { width: 100%; min-width: 0; paddin
   .wordmark { font-size: clamp(31px, 9.5vw, 57px); }
   .signal-art { left: 30%; right: -17%; opacity: .73; }
   .console-main { gap: 11px; }
-  .play { width: 45px; height: 45px; font-size: 16px; }
-  .volume input { width: 67px; }
+  .play { width: 39px; height: 39px; }
+  .console .cover { width: 38px; height: 38px; }
+  .volume input { width: 52px; }
+  .volume { font-size: .66rem; }
   .levels { display: none; }
   .lineup { grid-template-columns: 1fr; gap: 21px; margin-top: 22px; }
 }

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e1014">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
-  <link rel="stylesheet" href="style.css?v=side-menu">
+  <link rel="stylesheet" href="style.css?v=player-dock">
   <script src="program.js?v=studio-2" defer></script>
-  <script src="radio.js?v=side-menu" defer></script>
+  <script src="radio.js?v=player-dock" defer></script>
 </head>
 <body>
   <header class="shell top">
@@ -28,22 +28,6 @@
       <div class="signal-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
-    <section class="console" aria-label="Радиоплеер">
-      <div class="console-main">
-        <button id="play" class="play" type="button" aria-label="Слушать эфир" disabled>▶</button>
-        <div class="now">
-          <p class="eyebrow"><span class="signal" id="signal"></span><span id="mode">Загрузка эфира</span></p>
-          <h2 id="current">FIKSIPELKI FM</h2>
-        </div>
-        <div class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <label class="volume"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="75"></label>
-      </div>
-      <div class="progress-row">
-        <span id="elapsed">0:00</span><progress id="progress" value="0" max="1" aria-label="Воспроизведение"></progress><span id="duration">0:00</span>
-      </div>
-      <p id="listener-status" class="status" role="status"></p>
-      <audio id="audio" preload="metadata" playsinline></audio>
-    </section>
     </div>
 
     <article id="news-card" class="news-card" hidden>
@@ -67,6 +51,26 @@
       <p>FIKSIPELKI FM — независимое фан-радио. Мы собираем музыку, делаем свои джинглы и выпускаем новости о нашем игровом мире, в том числе о Новаторском районе.</p>
     </section>
   </main>
+
+  <footer class="player-dock">
+    <section class="console shell" aria-label="Радиоплеер">
+      <div class="console-main">
+        <span class="cover cover--station" id="current-cover" aria-hidden="true">FM</span>
+        <div class="now">
+          <p class="eyebrow"><span class="signal" id="signal"></span><span id="mode">Загрузка эфира</span></p>
+          <h2 id="current">FIKSIPELKI FM</h2>
+        </div>
+        <div class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button id="play" class="play" type="button" aria-label="Слушать эфир" disabled>▶</button>
+        <label class="volume"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="75"></label>
+      </div>
+      <div class="progress-row">
+        <span id="elapsed">0:00</span><progress id="progress" value="0" max="1" aria-label="Воспроизведение"></progress><span id="duration">0:00</span>
+      </div>
+      <p id="listener-status" class="status" role="status"></p>
+      <audio id="audio" preload="metadata" playsinline></audio>
+    </section>
+  </footer>
 
   <dialog id="site-menu" class="site-menu" aria-label="Меню сайта">
     <div class="drawer-header">

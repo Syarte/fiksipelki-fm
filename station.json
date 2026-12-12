@@ -1,18 +1,19 @@
 {
   "mode": "loop",
-  "updatedAt": 1797092852472,
+  "updatedAt": 1797097068522,
   "startedAt": 1797089378205,
   "selectedId": null,
   "tracks": [
     {
       "id": "f6f6fed8-f840-4bdb-880e-9031c5652156",
-      "title": "Воскресенье, твою мать (1)",
+      "title": "Воскресенье, твою мать",
       "path": "tracks/f6f6fed8-f840-4bdb-880e-9031c5652156.mp3",
-      "seconds": 192.8
+      "seconds": 192.8,
+      "cover": "blue"
     },
     {
       "id": "00176b20-4aa7-4b3a-87ef-dd9c03e6d4ee",
-      "title": "video_2026-12-12_18-22-46 (online-audio-converter.com)",
+      "title": "Без названия",
       "path": "tracks/00176b20-4aa7-4b3a-87ef-dd9c03e6d4ee.mp3",
       "seconds": 113.963537
     },
@@ -20,7 +21,8 @@
       "id": "4dc52267-3f05-48d6-bfac-ab54b98b4462",
       "title": "Понедельник твою мать",
       "path": "tracks/4dc52267-3f05-48d6-bfac-ab54b98b4462.mp3",
-      "seconds": 94.96
+      "seconds": 94.96,
+      "cover": "violet"
     }
   ],
   "phase": 293.311,
