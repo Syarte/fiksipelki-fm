@@ -1,7 +1,7 @@
 {
   "mode": "loop",
-  "updatedAt": 1797089077811,
-  "startedAt": 1797089077810,
+  "updatedAt": 1797089084894,
+  "startedAt": 1797089084894,
   "selectedId": null,
   "tracks": [
     {
@@ -17,7 +17,7 @@
       "seconds": 113.963537
     }
   ],
-  "phase": 101.66493700000001,
+  "phase": 0,
   "news": [],
   "intro": {
     "id": "564b2855-f865-46f7-849e-1fff3c4680be",
