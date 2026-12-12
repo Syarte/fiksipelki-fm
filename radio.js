@@ -28,6 +28,7 @@ let newsShown = '';
 let lastQueue = '';
 let lastNewsList = '';
 let currentCover = '';
+let shownSoundCloud = '';
 const soundPreview = new Audio();
 class BranchAdvanced extends Error {}
 
@@ -98,6 +99,39 @@ function renderCurrentCover(track, kind) {
   const cover = get('current-cover');
   cover.className = 'cover cover--' + art.style;
   cover.textContent = art.symbol;
+}
+
+function soundCloudPlaylist(value) {
+  try {
+    const url = new URL(value);
+    const path = url.pathname.replace(/\/$/, '');
+    if (url.protocol === 'https:' && ['soundcloud.com', 'www.soundcloud.com'].includes(url.host) &&
+        !url.username && !url.password && /^\/[\w-]+\/sets\/[\w-]+$/.test(path)) {
+      return 'https://soundcloud.com' + path;
+    }
+  } catch {
+    // An unset or malformed playlist stays hidden.
+  }
+  return '';
+}
+
+function renderSoundCloud() {
+  const playlist = soundCloudPlaylist(station.soundCloud);
+  if (playlist === shownSoundCloud) return;
+  shownSoundCloud = playlist;
+  get('soundcloud').hidden = !playlist;
+  get('soundcloud-menu').hidden = !playlist;
+  const player = get('soundcloud-player');
+  player.replaceChildren();
+  if (!playlist) return;
+  get('soundcloud-source').href = playlist;
+  const widget = new URL('https://w.soundcloud.com/player/');
+  widget.search = new URLSearchParams({ url: playlist, auto_play: 'false', show_artwork: 'true', visual: 'true' });
+  const frame = document.createElement('iframe');
+  frame.title = 'Плейлист SoundCloud';
+  frame.loading = 'lazy';
+  frame.src = widget.href;
+  player.append(frame);
 }
 
 const newsTime = new Intl.DateTimeFormat('ru-RU', {
@@ -174,14 +208,16 @@ function render(force = false) {
   const now = onAir(station, time);
   const track = now?.track;
   const status = get('listener-status');
-  const labels = { intro: 'Заставка', bumper: 'Джингл', news: 'Новости в эфире', song: 'В эфире' };
+  const interlude = now?.kind === 'intro' || now?.kind === 'bumper';
+  const labels = { intro: 'В эфире', bumper: 'В эфире', news: 'Новости в эфире', song: 'В эфире' };
   get('mode').textContent = !ready ? 'Подключение' : labels[now?.kind] || 'Эфир выключен';
   get('signal').classList.toggle('live', Boolean(track));
-  get('current').textContent = now?.news?.title || track?.title || 'FIKSIPELKI FM';
+  get('current').textContent = interlude ? 'Промежуток' : now?.news?.title || track?.title || 'FIKSIPELKI FM';
   renderCurrentCover(track, now?.kind);
   get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу' : '';
   renderQueue(upcomingSongs(station, time, now));
   renderNewsList(time);
+  renderSoundCloud();
   if (newsShown !== (now?.news?.id || '')) {
     newsShown = now?.news?.id || '';
     get('news-card').hidden = !newsShown;
@@ -480,6 +516,7 @@ get('connect').addEventListener('submit', (event) => {
     get('token').value = '';
     candidate.state = await readStation(candidate);
     session = candidate;
+    get('cloud-url').value = soundCloudPlaylist(candidate.state.soundCloud);
     status.textContent = 'Подключено к ' + repo + '.';
   });
 });
@@ -590,6 +627,15 @@ get('sound-preview').addEventListener('click', () => {
   soundPreview.src = custom ? new URL(custom.path, rawBase || location.href).href : soundUrl(kind);
   soundPreview.volume = Number(get('volume').value) / 100;
   soundPreview.play().catch(() => { get('admin-status').textContent = 'Не удалось воспроизвести звук.'; });
+});
+get('cloud-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  void runAdmin(async (status) => {
+    const playlist = soundCloudPlaylist(get('cloud-url').value.trim());
+    if (!playlist) throw new Error('Нужна полная ссылка вида https://soundcloud.com/имя/sets/плейлист.');
+    await publish((state) => ({ ...state, soundCloud: playlist }));
+    status.textContent = 'Плейлист SoundCloud добавлен.';
+  });
 });
 dialog.addEventListener('close', () => soundPreview.pause());
 dialog.dataset.ready = 'true';

@@ -1,0 +1,107 @@
+'use strict';
+
+(() => {
+  const field = (id) => document.getElementById(id);
+  const dialog = field('account');
+  const openButton = field('open-account');
+  const emailForm = field('account-email-form');
+  const codeForm = field('account-code-form');
+  const codeButton = field('send-code');
+  const logoutButton = field('account-logout');
+  const status = field('account-status');
+  let config;
+  let session;
+  let pendingEmail = '';
+  let sending = false;
+
+  const configReady = fetch('./account-config.json', { cache: 'no-store' }).then(async (response) => {
+    if (!response.ok) return;
+    const data = await response.json();
+    if (/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(data.url) &&
+        /^sb_publishable_[\w-]+$/.test(data.publishableKey)) config = data;
+  }).catch(() => {});
+
+  function drawAccount() {
+    emailForm.hidden = Boolean(session || pendingEmail);
+    codeForm.hidden = Boolean(session) || !pendingEmail;
+    logoutButton.hidden = !session;
+    codeButton.disabled = !config;
+    openButton.textContent = session ? 'Аккаунт' : 'Войти';
+  }
+
+  async function auth(path, body, token) {
+    const headers = { apikey: config.publishableKey, 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await fetch(config.url + '/auth/v1/' + path, {
+      method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(15000)
+    });
+    if (response.status === 429) throw new Error('Слишком много попыток. Попробуй чуть позже.');
+    if (!response.ok) {
+      throw new Error(path === 'verify' ? 'Проверь код из письма или запроси новый.'
+        : 'Не удалось выполнить запрос. Попробуй ещё раз.');
+    }
+    return response.json().catch(() => ({}));
+  }
+
+  async function run(action) {
+    if (!config || sending) return;
+    sending = true;
+    dialog.setAttribute('aria-busy', 'true');
+    status.textContent = 'Подождите…';
+    try {
+      await action();
+    } catch (error) {
+      status.textContent = error.message || 'Не удалось подключиться.';
+    } finally {
+      sending = false;
+      dialog.removeAttribute('aria-busy');
+      drawAccount();
+    }
+  }
+
+  openButton.addEventListener('click', async () => {
+    if (!dialog.open) dialog.showModal();
+    if (!config && !session) status.textContent = 'Проверяем настройки входа…';
+    await configReady;
+    if (!config) status.textContent = 'Вход по почте ещё не подключён.';
+    drawAccount();
+  });
+  field('close-account').addEventListener('click', () => dialog.close());
+  emailForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void run(async () => {
+      const email = field('account-email').value.trim();
+      await auth('otp', { email, create_user: true, gotrue_meta_security: {} });
+      pendingEmail = email;
+      status.textContent = 'Код отправлен на ' + email + '.';
+    });
+  });
+  codeForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void run(async () => {
+      const result = await auth('verify', { email: pendingEmail, token: field('account-code').value.trim(), type: 'email' });
+      if (!result.access_token || !result.user?.email) throw new Error('Не удалось открыть сессию.');
+      session = { email: result.user.email, token: result.access_token };
+      pendingEmail = '';
+      codeForm.reset();
+      status.textContent = 'Ты вошёл как ' + session.email + '.';
+    });
+  });
+  field('edit-email').addEventListener('click', () => {
+    if (sending) return;
+    pendingEmail = '';
+    codeForm.reset();
+    status.textContent = '';
+    drawAccount();
+    field('account-email').focus();
+  });
+  logoutButton.addEventListener('click', () => {
+    void run(async () => {
+      const token = session.token;
+      session = undefined;
+      emailForm.reset();
+      await auth('logout?scope=local', {}, token).catch(() => {});
+      status.textContent = 'Ты вышел из аккаунта.';
+    });
+  });
+})();

@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e1014">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
-  <link rel="stylesheet" href="style.css?v=player-dock">
+  <link rel="stylesheet" href="style.css?v=account-playlists">
   <script src="program.js?v=studio-2" defer></script>
-  <script src="radio.js?v=player-dock" defer></script>
+  <script src="radio.js?v=account-playlists" defer></script>
+  <script src="account.js" defer></script>
 </head>
 <body>
   <header class="shell top">
@@ -15,7 +16,7 @@
       <button class="menu-toggle" id="open-menu" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span aria-hidden="true"></span></button>
       <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FIKSIPELKI FM</a>
     </div>
-    <button class="studio" id="open-admin" type="button">DJ-студия <span aria-hidden="true">↗</span></button>
+    <button class="studio" id="open-account" type="button">Войти</button>
   </header>
 
   <main class="shell">
@@ -46,6 +47,10 @@
         <ol id="upcoming-news"></ol>
       </section>
     </div>
+    <section class="about soundcloud" id="soundcloud" aria-labelledby="soundcloud-title" hidden>
+      <div class="section-head"><h2 id="soundcloud-title">Плейлист SoundCloud</h2><a id="soundcloud-source" target="_blank" rel="noopener noreferrer">Открыть в SoundCloud ↗</a></div>
+      <div id="soundcloud-player"></div>
+    </section>
     <section class="about" id="about" aria-labelledby="about-title">
       <h2 id="about-title">О проекте</h2>
       <p>FIKSIPELKI FM — независимое фан-радио. Мы собираем музыку, делаем свои джинглы и выпускаем новости о нашем игровом мире, в том числе о Новаторском районе.</p>
@@ -80,7 +85,9 @@
     <nav class="site-nav" aria-label="Разделы сайта">
       <a href="#live">Эфир</a>
       <a href="#news">Новости</a>
+      <a href="#soundcloud" id="soundcloud-menu" hidden>SoundCloud</a>
       <a href="#about">О проекте</a>
+      <button id="open-admin" type="button">DJ-студия</button>
       <a class="support-link" href="https://pay.cloudtips.ru/p/f24e4025" target="_blank" rel="noopener noreferrer">Поддержать <span aria-hidden="true">↗</span></a>
     </nav>
   </dialog>
@@ -125,8 +132,29 @@
           </div>
         </form>
       </details>
+      <details class="studio-section">
+        <summary>Плейлист SoundCloud</summary>
+        <form id="cloud-form">
+          <label>Ссылка на публичный плейлист <input id="cloud-url" type="url" placeholder="https://soundcloud.com/…/sets/…" required></label>
+          <button type="submit">Показать на сайте</button>
+        </form>
+      </details>
     </div>
     <p id="admin-status" class="status" role="status"></p>
+  </dialog>
+  <dialog id="account" aria-labelledby="account-title">
+    <div class="dialog-head"><h2 id="account-title">Аккаунт слушателя</h2><button id="close-account" type="button" aria-label="Закрыть">✕</button></div>
+    <form id="account-email-form">
+      <label>Электронная почта <input id="account-email" type="email" autocomplete="email" required></label>
+      <button id="send-code" type="submit" disabled>Получить код</button>
+    </form>
+    <form id="account-code-form" hidden>
+      <label>Код из письма <input id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required></label>
+      <button type="submit">Войти</button>
+      <button id="edit-email" type="button">Изменить почту</button>
+    </form>
+    <button id="account-logout" type="button" hidden>Выйти из аккаунта</button>
+    <p id="account-status" class="status" role="status"></p>
   </dialog>
   <script>
     (() => {
@@ -150,6 +178,7 @@
       const repo = document.getElementById('repository');
       const message = document.getElementById('admin-status');
       document.getElementById('open-admin').addEventListener('click', () => {
+        if (menu.open) menu.close();
         if (!repo.value && location.hostname.endsWith('.github.io')) {
           const owner = location.hostname.slice(0, -'.github.io'.length);
           const project = location.pathname.split('/')[1];
