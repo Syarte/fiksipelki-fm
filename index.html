@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css?v=account-playlists">
   <script src="program.js?v=studio-2" defer></script>
   <script src="radio.js?v=account-playlists" defer></script>
-  <script src="account.js?v=email-redirect" defer></script>
+  <script src="account.js?v=mail-return" defer></script>
 </head>
 <body>
   <header class="shell top">
@@ -146,13 +146,16 @@
     <div class="dialog-head"><h2 id="account-title">Аккаунт слушателя</h2><button id="close-account" type="button" aria-label="Закрыть">✕</button></div>
     <form id="account-email-form">
       <label>Электронная почта <input id="account-email" type="email" autocomplete="email" required></label>
-      <button id="send-code" type="submit" disabled>Получить код</button>
+      <button id="send-code" type="submit" disabled>Получить письмо</button>
     </form>
-    <form id="account-code-form" hidden>
+    <details id="account-code-details" hidden>
+      <summary>Ввести код, если он указан в письме</summary>
+      <form id="account-code-form">
       <label>Код из письма <input id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required></label>
       <button type="submit">Войти</button>
-      <button id="edit-email" type="button">Изменить почту</button>
-    </form>
+      </form>
+    </details>
+    <button id="edit-email" type="button" hidden>Отправить новое письмо</button>
     <button id="account-logout" type="button" hidden>Выйти из аккаунта</button>
     <p id="account-status" class="status" role="status"></p>
   </dialog>

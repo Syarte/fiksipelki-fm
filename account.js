@@ -6,6 +6,8 @@
   const openButton = field('open-account');
   const emailForm = field('account-email-form');
   const codeForm = field('account-code-form');
+  const codeDetails = field('account-code-details');
+  const resendButton = field('edit-email');
   const codeButton = field('send-code');
   const logoutButton = field('account-logout');
   const status = field('account-status');
@@ -29,7 +31,8 @@
 
   function drawAccount() {
     emailForm.hidden = Boolean(session || pendingEmail);
-    codeForm.hidden = Boolean(session) || !pendingEmail;
+    codeDetails.hidden = Boolean(session) || !pendingEmail;
+    resendButton.hidden = Boolean(session) || !pendingEmail;
     logoutButton.hidden = !session;
     codeButton.disabled = !config;
     openButton.textContent = session ? 'Аккаунт' : 'Войти';
@@ -40,7 +43,8 @@
     if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch(config.url + '/auth/v1/' + path, {
       method: body === undefined ? 'GET' : 'POST',
-      headers, body: JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(15000)
+      headers, body: JSON.stringify(body), cache: 'no-store', referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(15000)
     });
     if (response.status === 429) throw new Error('Слишком много попыток. Попробуй чуть позже.');
     if (!response.ok) {
@@ -97,7 +101,7 @@
       const request = 'otp?' + new URLSearchParams({ redirect_to: returnTo });
       await auth(request, { email, create_user: true, gotrue_meta_security: {} });
       pendingEmail = email;
-      status.textContent = 'Проверь почту ' + email + '. Открой ссылку из письма или введи код, если он указан.';
+      status.textContent = 'Проверь почту ' + email + '. Нажми Sign in в письме. Если откроется 404, добавь fiksipelki-fm/ перед знаком # в адресе.';
     });
   });
   codeForm.addEventListener('submit', (event) => {
@@ -111,7 +115,7 @@
       status.textContent = 'Ты вошёл как ' + session.email + '.';
     });
   });
-  field('edit-email').addEventListener('click', () => {
+  resendButton.addEventListener('click', () => {
     if (sending) return;
     pendingEmail = '';
     codeForm.reset();
