@@ -160,14 +160,14 @@ dialog input, dialog textarea, dialog select { width: 100%; min-width: 0; paddin
 .studio{padding:8px 19px;font-weight:650}
 .hero{background:linear-gradient(112deg,#ded6ff 0%,#b5a2ff 55%,#9073ec);color:#161323;border-radius:26px;padding:clamp(28px,4.2vw,58px);min-height:320px}
 .hero-copy{width:66%}
-.wordmark{color:inherit;font:1000 clamp(32px,6.6vw,86px)/1.07 system-ui,sans-serif;letter-spacing:-.083em;white-space:nowrap;margin:14px 0 8px}
+.wordmark{color:inherit;font:1000 clamp(32px,6.6vw,86px)/1.07 system-ui,sans-serif;letter-spacing:-.044em;white-space:nowrap;margin:14px 0 8px}
 .wordmark span{font-size:.64em;transform:rotate(-8deg);border-width:.065em;vertical-align:.15em}
 .kicker{margin:0;font-size:11px}
 #hero-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550;font-size:17px}
 #hero-play{margin-top:27px;border:0;border-radius:50px;background:#141219;color:white;padding:15px 25px;font-weight:720;white-space:pre;font-size:15px}
 #hero-play:hover,.play:hover{transform:scale(1.035)}
 .record{position:absolute;right:-5%;width:44%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#fff1 0 1px,#0002 1.5px 3px),conic-gradient(from 25deg,#0d0d13,#494753 11%,#111117 22%,#08080a 39%,#262531 49%,#101013 55%,#5f5b69 66%,#101016 75%,#060609 95%,#0d0d13);border:6px solid #131219;box-shadow:-12px 16px 45px #21134670,inset 0 0 0 4px #000}
-.label{width:39%;aspect-ratio:1;border-radius:50%;background:var(--live);display:grid;place-items:center;font:1000 italic clamp(40px,6.8vw,95px)/1 system-ui;letter-spacing:-.1em;padding-right:2%;transform:rotate(-22deg);box-shadow:0 0 0 9px #111,0 0 0 10px #444}
+.label{width:39%;aspect-ratio:1;border-radius:50%;background:var(--live);display:grid;place-items:center;font:1000 italic clamp(40px,6.8vw,95px)/1 system-ui;letter-spacing:-.045em;padding-right:1%;transform:rotate(-22deg);box-shadow:0 0 0 9px #111,0 0 0 10px #444}
 .label:after{content:'';position:absolute;inset:46%;border-radius:50%;background:#c2b2ff;box-shadow:0 0 0 3px #151517}
 .playing .record{animation:spin 12s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}

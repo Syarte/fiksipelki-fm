@@ -167,13 +167,13 @@ function renderNewsList(time) {
 function setPlayingUI() {
   const playing = listening && (!audio.paused || speaking);
   get('audio').closest('.console').classList.toggle('playing', playing);
-  play.textContent = listening ? '■' : '▶';
+  play.textContent = listening ? '■' : '▶︎';
   const label = listening ? 'Остановить звук' : 'Слушать эфир';
   play.setAttribute('aria-label', label);
   play.title = label;
   const hero = get('hero-play');
   hero.disabled = play.disabled;
-  hero.textContent = listening ? '■   Остановить' : '▶   Слушать эфир';
+  hero.textContent = listening ? '■   Остановить' : '▶︎   Слушать эфир';
   get('live').classList.toggle('playing', playing);
 }
 
@@ -270,7 +270,7 @@ function render(force = false) {
       listening = false;
       activeKey = '';
       setPlayingUI();
-      status.textContent = 'Звук не запустился. Нажми ▶, чтобы попробовать снова.';
+      status.textContent = 'Звук не запустился. Нажми ▶︎, чтобы попробовать снова.';
       render();
     });
   } else if (!textOnly && audio.readyState >= 1 && (audio.ended || Math.abs(audio.currentTime - now.offset) > 2)) {
