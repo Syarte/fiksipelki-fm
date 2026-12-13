@@ -1,7 +1,7 @@
 {
   "mode": "loop",
-  "updatedAt": 1797181685225,
-  "startedAt": 1797181685225,
+  "updatedAt": 1797181820862,
+  "startedAt": 1797181820862,
   "selectedId": null,
   "tracks": [
     {
@@ -25,7 +25,7 @@
       "cover": "violet"
     }
   ],
-  "phase": 0,
+  "phase": 135.637,
   "news": [],
   "intro": {
     "id": "564b2855-f865-46f7-849e-1fff3c4680be",
@@ -34,9 +34,9 @@
     "seconds": 8.763063
   },
   "bumper": {
-    "id": "c4ca1783-1a15-429c-b2a2-9cd6f396c672",
-    "title": "ef-em-promezhutochnyi",
-    "path": "tracks/c4ca1783-1a15-429c-b2a2-9cd6f396c672.mp3",
-    "seconds": 4.8145
+    "id": "60eb239b-d45d-4743-8449-734f7d093399",
+    "title": "Fixipelki_VideoFX_ID",
+    "path": "tracks/60eb239b-d45d-4743-8449-734f7d093399.mp3",
+    "seconds": 4.33
   }
 }
