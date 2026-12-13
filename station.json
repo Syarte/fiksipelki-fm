@@ -1,6 +1,6 @@
 {
   "mode": "loop",
-  "updatedAt": 1797181820862,
+  "updatedAt": 1797181899198,
   "startedAt": 1797181820862,
   "selectedId": null,
   "tracks": [
@@ -26,7 +26,23 @@
     }
   ],
   "phase": 135.637,
-  "news": [],
+  "news": [
+    {
+      "id": "c0935ff6-0da8-46e6-989e-bf9a5dd9f3e7",
+      "title": "13-12",
+      "text": "",
+      "at": 1797181996318.537,
+      "replaceBumper": true,
+      "seconds": 34.359252,
+      "lead": null,
+      "clip": {
+        "id": "a986ed76-4a67-45cf-949f-04afbd90ba04",
+        "title": "Fixipelki_News_13-12",
+        "path": "tracks/a986ed76-4a67-45cf-949f-04afbd90ba04.mp3",
+        "seconds": 31.959252
+      }
+    }
+  ],
   "intro": {
     "id": "564b2855-f865-46f7-849e-1fff3c4680be",
     "title": "2bfc962f-3ab3-4190-948d-9dd7c6266545",
