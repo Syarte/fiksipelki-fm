@@ -1,15 +1,6 @@
 'use strict';
 
 const themeSounds = {
-  intro: {
-    seconds: 4.2, title: 'Заставка FIKSIPELKI FM',
-    notes: [55, 55, 67, 55, 62, 65, 67, 74, 72, 67, 65, 62, 55, 67, 74, 79],
-    beat: 0.245
-  },
-  bumper: {
-    seconds: 1.65, title: 'Джингл FIKSIPELKI FM',
-    notes: [67, 74, 79, 74, 67, 79], beat: 0.24
-  },
   news: {
     seconds: 2.4, title: 'Новости FIKSIPELKI FM',
     notes: [60, 67, 72, 67, 60, 69, 74, 72], beat: 0.265
@@ -29,11 +20,12 @@ function validate(value) {
       !Number.isFinite(value.updatedAt) || !Number.isFinite(value.startedAt) ||
       !Array.isArray(value.tracks) || value.tracks.some((track) => !validTrack(track)) ||
       (value.phase !== undefined && (!Number.isFinite(value.phase) || value.phase < 0)) ||
-      ['intro', 'bumper'].some((key) => value[key] != null && !validTrack(value[key])) ||
+      ['intro', 'bumper', 'newsJingle'].some((key) => value[key] != null && !validTrack(value[key])) ||
       (value.news !== undefined && (!Array.isArray(value.news) || value.news.some((item) =>
         !item || typeof item.id !== 'string' || typeof item.title !== 'string' ||
         typeof item.text !== 'string' || !Number.isFinite(item.at) ||
         !Number.isFinite(item.seconds) || item.seconds <= 0 ||
+        (item.lead != null && !validTrack(item.lead)) ||
         (item.clip !== null && !validTrack(item.clip)))))) {
     throw new Error('Файл эфира имеет неверный формат.');
   }
@@ -60,12 +52,26 @@ function musicProgram(data) {
   const tracks = data.mode === 'manual'
     ? data.tracks.filter((track) => track.id === data.selectedId) : data.tracks;
   if (!tracks.length) return [];
-  const list = [jingle('intro', data.intro)];
-  tracks.forEach((track, i) => {
-    if (i > 0) list.push(jingle('bumper', data.bumper));
-    list.push({ kind: 'song', track });
-  });
-  return list;
+  return tracks.map(track => ({ kind: 'song', track }));
+}
+
+// Reserve the end of a complete song, leaving time for listeners to poll.
+// Further bulletins can follow an existing bulletin without a music fragment.
+function newsBoundary(state, earliest) {
+  const last = state.news.at(-1);
+  if (last && last.at + last.seconds * 1000 >= earliest)
+    return last.at + last.seconds * 1000;
+  const slot = onAir(state, earliest);
+  if (!slot || slot.offset < 0.000001) return earliest;
+  return earliest + (slot.track.seconds - slot.offset) * 1000;
+}
+
+function alignNews(state, time) {
+  const next = { ...state, news: state.news.filter(n => n.at <= time) };
+  for (const n of state.news.filter(n => n.at > time)) {
+    next.news.push({ ...n, at: newsBoundary(next, n.at) });
+  }
+  return next;
 }
 
 function programLength(data) {
@@ -76,7 +82,7 @@ function onAir(data, time = Date.now()) {
   const item = (data.news || []).find((news) => news.at <= time && time < news.at + news.seconds * 1000);
   if (item) {
     const offset = (time - item.at) / 1000;
-    const lead = jingle('news');
+    const lead = jingle('news', item.lead);
     if (offset < lead.track.seconds) {
       return { ...lead, offset, key: item.id + ':lead', news: item };
     }
@@ -88,7 +94,7 @@ function onAir(data, time = Date.now()) {
 
   const list = musicProgram(data);
   if (!list.length || time < data.startedAt) return null;
-  const elapsed = musicClock(data, time);
+  const elapsed = Math.round(musicClock(data, time) * 1e6) / 1e6;
   const total = list.reduce((sum, slot) => sum + slot.track.seconds, 0);
   if (data.mode === 'manual' && elapsed >= total) return null;
   const cycle = Math.floor(elapsed / total);
@@ -143,3 +149,4 @@ function soundUrl(kind) {
   soundUrls.set(kind, url);
   return url;
 }
+

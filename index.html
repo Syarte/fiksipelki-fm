@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0e1014">
+  <meta name="theme-color" content="#101014">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
-  <link rel="stylesheet" href="style.css?v=account-playlists">
-  <script src="program.js?v=studio-2" defer></script>
-  <script src="radio.js?v=account-playlists" defer></script>
+  <link rel="stylesheet" href="style.css?v=onair-13">
+  <script src="program.js?v=onair-13" defer></script>
+  <script src="radio.js?v=onair-13" defer></script>
   <script src="account.js?v=mail-return" defer></script>
 </head>
 <body>
@@ -23,10 +23,12 @@
     <div class="broadcast" id="live">
     <section class="hero" aria-labelledby="station">
       <div class="hero-copy">
+        <p class="kicker">НОВАТОРСКИЙ РАЙОН &nbsp; / &nbsp; МОСКВА</p>
         <h1 id="station" class="wordmark">FIKSIPELKI <span>FM</span></h1>
-        <p class="kicker">DJ RADIO FOR YOU</p>
+        <p id="hero-status">Подключение…</p>
+        <button id="hero-play" type="button" disabled>▶ Слушать эфир</button>
       </div>
-      <div class="signal-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="record" aria-hidden="true"><div class="label">FM</div></div>
     </section>
 
     </div>
@@ -39,11 +41,11 @@
 
     <div class="lineup">
       <section class="queue" aria-labelledby="queue-title">
-        <div class="section-head"><h2 id="queue-title">Следующие песни</h2><span id="queue-mode"></span></div>
+        <div class="section-head"><h2 id="queue-title">Дальше в эфире</h2><span id="queue-mode"></span></div>
         <ol id="playlist"></ol>
       </section>
       <section class="queue news-queue" id="news" aria-labelledby="news-queue-title">
-        <div class="section-head"><h2 id="news-queue-title">Ближайшие новости</h2></div>
+        <div class="section-head"><h2 id="news-queue-title">Новости</h2><span>МСК</span></div>
         <ol id="upcoming-news"></ol>
       </section>
     </div>
@@ -110,20 +112,21 @@
       <details class="studio-section" open>
         <summary>Новости</summary>
         <form id="news-form">
+          <p>Песня доиграет до конца. Если до конца меньше 18 секунд, выпуск выйдет после следующей песни.</p>
           <label>Заголовок <input id="news-headline" maxlength="100" required></label>
           <label>Текст выпуска <textarea id="news-copy" rows="3" maxlength="600" placeholder="Напиши текст для озвучки или приложи готовую запись"></textarea></label>
           <label>Аудиозапись выпуска <input id="news-file" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*"></label>
           <div class="studio-actions">
-            <button type="submit" value="next">В ближайший эфир</button>
-            <button type="submit" value="random">В случайный момент</button>
+            <button type="submit" value="next">После песни</button>
+            <button type="submit" value="random">После случайной песни</button>
           </div>
         </form>
         <p id="news-schedule" class="status"></p>
       </details>
       <details class="studio-section">
-        <summary>Заставка и джингл</summary>
+        <summary>Джингл новостей</summary>
         <form id="sound-form">
-          <label>Звук <select id="sound-type"><option value="intro">Заставка</option><option value="bumper">Между песнями</option></select></label>
+          <input type="hidden" id="sound-type" value="newsJingle"><p>Звучит только перед новыми выпусками. Между песнями заставок нет.</p>
           <label>Файл <input id="sound-file" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*"></label>
           <div class="studio-actions">
             <button type="submit">Заменить звук</button>
@@ -205,4 +208,5 @@
   </script>
 </body>
 </html>
+
 
