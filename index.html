@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#000000">
   <title>FIKSIPELKI FM — DJ Radio for You</title>
   <link rel="stylesheet" href="style.css?v=black-1">
-  <script src="program.js?v=onair-14" defer></script>
-  <script src="radio.js?v=onair-14" defer></script>
+  <script src="program.js?v=mix-15" defer></script>
+  <script src="radio.js?v=mix-15" defer></script>
   <script src="account.js?v=mail-return" defer></script>
 </head>
 <body>
@@ -124,9 +124,10 @@
         <p id="news-schedule" class="status"></p>
       </details>
       <details class="studio-section">
-        <summary>Джингл новостей</summary>
+        <summary>Джинглы</summary>
         <form id="sound-form">
-          <input type="hidden" id="sound-type" value="newsJingle"><p>Звучит только перед новыми выпусками. Между песнями заставок нет.</p>
+          <label>Когда играть<select id="sound-type"><option value="bumper">Между песнями</option><option value="newsJingle">Перед новостями</option></select></label>
+          <p>Если после песни выходит выпуск, звучит только новостной джингл.</p>
           <label>Файл <input id="sound-file" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*"></label>
           <div class="studio-actions">
             <button type="submit">Заменить звук</button>

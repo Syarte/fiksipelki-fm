@@ -1,6 +1,10 @@
 'use strict';
 
 const themeSounds = {
+  bumper: {
+    seconds: 1.65, title: 'Джингл FIKSIPELKI FM',
+    notes: [67, 74, 79, 74, 67, 79], beat: 0.24
+  },
   news: {
     seconds: 2.4, title: 'Новости FIKSIPELKI FM',
     notes: [60, 67, 72, 67, 60, 69, 74, 72], beat: 0.265
@@ -42,6 +46,10 @@ function musicClock(data, time) {
   for (const item of data.news || []) {
     const from = Math.max(data.startedAt, item.at);
     const to = Math.min(time, item.at + item.seconds * 1000);
+    // Advance past the replaced bumper once, even for consecutive bulletins.
+    if (item.replaceBumper && item.at > data.startedAt && item.at <= time && data.mode === 'loop') {
+      elapsed += (data.bumper || themeSounds.bumper).seconds;
+    }
     elapsed -= Math.max(0, to - from) / 1000;
   }
   return Math.max(0, elapsed) + (data.phase || 0);
@@ -52,7 +60,10 @@ function musicProgram(data) {
   const tracks = data.mode === 'manual'
     ? data.tracks.filter((track) => track.id === data.selectedId) : data.tracks;
   if (!tracks.length) return [];
-  return tracks.map(track => ({ kind: 'song', track }));
+  const songs = tracks.map(track => ({ kind: 'song', track }));
+  if (data.mode !== 'loop') return songs;
+  const bumper = jingle('bumper', data.bumper);
+  return songs.flatMap(song => [song, bumper]);
 }
 
 // Reserve the end of a complete song, leaving time for listeners to poll.
@@ -60,16 +71,25 @@ function musicProgram(data) {
 function newsBoundary(state, earliest) {
   const last = state.news.at(-1);
   if (last && last.at + last.seconds * 1000 >= earliest)
-    return last.at + last.seconds * 1000;
+    return { at: last.at + last.seconds * 1000, replaceBumper: false };
   const slot = onAir(state, earliest);
-  if (!slot || slot.offset < 0.000001) return earliest;
-  return earliest + (slot.track.seconds - slot.offset) * 1000;
+  if (!slot) return { at: earliest, replaceBumper: false };
+  let remaining = slot.track.seconds - slot.offset;
+  if (slot.kind === 'bumper') {
+    if (slot.offset < 0.00001) remaining = 0;
+    else {
+      // The bumper has already started. Let its following song finish too.
+      const following = onAir(state, earliest + remaining * 1000 + 0.1);
+      remaining += following.track.seconds;
+    }
+  }
+  return { at: earliest + remaining * 1000, replaceBumper: state.mode === 'loop' };
 }
 
 function alignNews(state, time) {
   const next = { ...state, news: state.news.filter(n => n.at <= time) };
   for (const n of state.news.filter(n => n.at > time)) {
-    next.news.push({ ...n, at: newsBoundary(next, n.at) });
+    next.news.push({ ...n, ...newsBoundary(next, n.at) });
   }
   return next;
 }
@@ -100,10 +120,10 @@ function onAir(data, time = Date.now()) {
   const cycle = Math.floor(elapsed / total);
   let offset = elapsed % total;
   for (const [index, slot] of list.entries()) {
-    if (offset < slot.track.seconds) {
+    if (offset + 1e-6 < slot.track.seconds) {
       return { ...slot, offset, key: [data.startedAt, cycle, index, slot.track.id].join(':') };
     }
-    offset -= slot.track.seconds;
+    offset = Math.max(0, offset - slot.track.seconds);
   }
   return { ...list[0], offset: 0, key: [data.startedAt, cycle + 1, 0, list[0].track.id].join(':') };
 }

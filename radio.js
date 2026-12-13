@@ -212,11 +212,11 @@ function render(force = false) {
   const now = onAir(station, time);
   const track = now?.track;
   const status = get('listener-status');
-  get('hero-status').textContent = now?.news?.title || track?.title || (ready ? 'Эфир выключен' : 'Подключение…');
-  const labels = { news: 'Новости в эфире', song: 'В эфире' };
+  get('hero-status').textContent = (now?.kind === 'bumper' ? 'FIKSIPELKI FM' : now?.news?.title || track?.title) || (ready ? 'Эфир выключен' : 'Подключение…');
+  const labels = { bumper: 'Джингл', news: 'Новости в эфире', song: 'В эфире' };
   get('mode').textContent = !ready ? 'Подключение' : labels[now?.kind] || 'Эфир выключен';
   get('signal').classList.toggle('live', Boolean(track));
-  get('current').textContent = now?.news?.title || track?.title || 'FIKSIPELKI FM';
+  get('current').textContent = (now?.kind === 'bumper' ? 'FIKSIPELKI FM' : now?.news?.title || track?.title) || 'FIKSIPELKI FM';
   renderCurrentCover(track, now?.kind);
   get('queue-mode').textContent = station.mode === 'loop' ? '↻ По кругу' : '';
   renderQueue(upcomingSongs(station, time, now));
@@ -592,14 +592,19 @@ get('news-form').addEventListener('submit', (event) => {
       const lead = state.newsJingle || null;
       const seconds = (lead || themeSounds.news).seconds + storySeconds;
       if (seconds > 180) throw new Error('Выпуск вместе с джинглом должен быть не длиннее трёх минут.');
-      const at = newsBoundary(state, Date.now() + delay * 1000);
-      scheduled = { id: crypto.randomUUID(), title, text, at, seconds, lead, clip: upload?.track || null };
+      const { at, replaceBumper } = newsBoundary(state, Date.now() + delay * 1000);
+      scheduled = { id: crypto.randomUUID(), title, text, at, replaceBumper, seconds, lead, clip: upload?.track || null };
       return { ...state, news: [...state.news, scheduled].sort((a, b) => a.at - b.at) };
     }, upload ? [upload] : []);
     event.target.reset();
     status.textContent = 'Новость запланирована на ' + newsTime.format(scheduled.at) + ' МСК.';
   });
 });
+
+function changeSound(state, kind, track) {
+  const next = { ...state, [kind]: track };
+  return kind === 'bumper' ? refreshMusicPhase(state, next) : next;
+}
 
 get('sound-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -609,7 +614,7 @@ get('sound-form').addEventListener('submit', (event) => {
     if (!file) throw new Error('Выбери аудиофайл для загрузки.');
     const upload = await prepareClip(file);
     if (upload.track.seconds > 30) throw new Error('Джингл должен быть до 30 секунд.');
-    await publish((state) => ({ ...state, [kind]: upload.track }), [upload]);
+    await publish((state) => changeSound(state, kind, upload.track), [upload]);
     get('sound-file').value = '';
     status.textContent = publishedMessage;
   });
@@ -618,7 +623,7 @@ get('sound-form').addEventListener('submit', (event) => {
 get('sound-default').addEventListener('click', () => {
   void runAdmin(async (status) => {
     const kind = get('sound-type').value;
-    await publish((state) => ({ ...state, [kind]: null }));
+    await publish((state) => changeSound(state, kind, null));
     status.textContent = 'Встроенный звук восстановлен.';
   });
 });
@@ -627,7 +632,7 @@ get('sound-preview').addEventListener('click', () => {
   if (!session) return;
   const kind = get('sound-type').value;
   const custom = session.state[kind];
-  soundPreview.src = custom ? new URL(custom.path, rawBase || location.href).href : soundUrl('news');
+  soundPreview.src = custom ? new URL(custom.path, rawBase || location.href).href : soundUrl(kind === 'bumper' ? 'bumper' : 'news');
   soundPreview.volume = Number(get('volume').value) / 100;
   soundPreview.play().catch(() => { get('admin-status').textContent = 'Не удалось воспроизвести звук.'; });
 });
