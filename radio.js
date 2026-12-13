@@ -207,6 +207,45 @@ function seek(offset) {
   }
 }
 
+// Prefer the station's own host. Newly published files can appear on raw
+// before the Pages deployment completes, so keep it as a second source.
+function mediaUrls(path) {
+  const local = new URL(path, location.href).href;
+  return rawBase ? [local, new URL(path, rawBase).href] : [local];
+}
+
+let playbackAttempt = 0;
+function playSource(urls, key, offset) {
+  const attempt = ++playbackAttempt;
+  const [url, ...other] = urls;
+  pendingSeek = key;
+  if (audio.src !== url || audio.error) audio.src = url;
+  if (audio.readyState >= 1) {
+    seek(offset);
+    pendingSeek = null;
+  }
+  const current = () => listening && activeKey === key && attempt === playbackAttempt;
+  function failed(error) {
+    if (!current() || error?.name === 'AbortError') return;
+    const now = onAir(station);
+    if (now?.key !== key) return render();
+    if (other.length && error?.name !== 'NotAllowedError') {
+      playSource(other, key, now.offset);
+      return;
+    }
+    listening = false;
+    activeKey = '';
+    setPlayingUI();
+    get('listener-status').textContent = 'Звук не запустился. Нажми ▶︎, чтобы попробовать снова.';
+    render();
+  }
+  audio.onerror = () => { if (audio.error) failed(audio.error); };
+  audio.play().catch(failed);
+  if (other.length) setTimeout(() => {
+    if (current() && audio.readyState < 2) failed();
+  }, 6000);
+}
+
 function render(force = false) {
   const time = Date.now();
   const now = onAir(station, time);
@@ -258,21 +297,8 @@ function render(force = false) {
       return;
     }
 
-    const url = track.sound ? soundUrl(track.sound) : new URL(track.path, rawBase || location.href).href;
-    pendingSeek = key;
-    if (audio.src !== url) audio.src = url;
-    if (audio.readyState >= 1) {
-      seek(now.offset);
-      pendingSeek = null;
-    }
-    audio.play().catch((error) => {
-      if (error.name === 'AbortError' || activeKey !== key || !listening) return;
-      listening = false;
-      activeKey = '';
-      setPlayingUI();
-      status.textContent = 'Звук не запустился. Нажми ▶︎, чтобы попробовать снова.';
-      render();
-    });
+    const urls = track.sound ? [soundUrl(track.sound)] : mediaUrls(track.path);
+    playSource(urls, key, now.offset);
   } else if (!textOnly && audio.readyState >= 1 && (audio.ended || Math.abs(audio.currentTime - now.offset) > 2)) {
     seek(now.offset);
     if (audio.paused) audio.play().catch(() => {});
@@ -288,7 +314,7 @@ async function refresh() {
     const remote = rawBase && rawBase + 'station.json?t=' + Math.floor(Date.now() / 15000);
     let response;
     if (remote) response = await fetch(remote, { cache: 'no-store', signal: AbortSignal.timeout(7000) }).catch(() => null);
-    if (!remote || (!response?.ok && !ready)) {
+    if (!response?.ok) {
       response = await fetch(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(7000) });
     }
     if (!response?.ok) throw new Error('Плейлист недоступен.');
@@ -534,6 +560,99 @@ get('logout').addEventListener('click', () => {
 
 const publishedMessage = 'Изменение сохранено. У слушателей эфир обновится автоматически.';
 
+function addSongs(uploads) {
+  return publish(state => refreshMusicPhase(state, {
+    ...state, tracks: [...state.tracks, ...uploads.map(({ track }) => track)]
+  }), uploads);
+}
+
+function parseLinks(text) {
+  const values = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (!values.length || values.length > 10) throw new Error('Вставь от 1 до 10 ссылок.');
+  const links = values.map((value, i) => {
+    let url;
+    try { url = new URL(value); } catch {}
+    if (!url || url.protocol !== 'https:' || url.username || url.password)
+      throw new Error('Строка ' + (i + 1) + '. Нужна ссылка HTTPS без логина и пароля.');
+    url.hash = '';
+    return url.href;
+  });
+  return [...new Set(links)];
+}
+
+async function importAudio(href, index) {
+  const limit = 15 * 1024 * 1024;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  let file;
+  try {
+    let response;
+    try {
+      response = await fetch(href, { credentials: 'omit', referrerPolicy: 'no-referrer',
+        signal: controller.signal, mode: 'cors' });
+    } catch {
+      throw new Error('Нет доступа к файлу. Проверь ссылку и разрешение CORS на сервере.');
+    }
+    if (!response.ok || !response.body) throw new Error('Файл недоступен. HTTP ' + response.status);
+    const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const types = { 'audio/mpeg':'mp3', 'audio/mp3':'mp3', 'audio/wav':'wav', 'audio/x-wav':'wav',
+      'audio/ogg':'ogg', 'application/ogg':'ogg', 'audio/opus':'opus', 'audio/mp4':'m4a',
+      'audio/x-m4a':'m4a', 'audio/aac':'aac', 'audio/flac':'flac', 'audio/x-flac':'flac' };
+    let name = new URL(href).pathname.split('/').pop();
+    try { name = decodeURIComponent(name); } catch {}
+    name = name.replace(/[\\/\x00-\x1f?#]/g, ' ').trim();
+    const ext = name.match(extensions)?.[0] || (types[type] && '.' + types[type]);
+    if (!ext || (type && !types[type] && !type.startsWith('audio/') && type !== 'application/octet-stream'))
+      throw new Error('Нужна прямая ссылка на аудиофайл. Страницы музыкальных сервисов не подходят.');
+    const title = name.replace(extensions, '').slice(0, 120).trim() || 'Трек ' + index;
+    const tooBig = () => new Error('Размер трека превышает 15 МБ.');
+    if (Number(response.headers.get('content-length')) > limit) throw tooBig();
+    const reader = response.body.getReader();
+    const parts = [];
+    let size = 0;
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw tooBig();
+      parts.push(value);
+    }
+    if (!size) throw new Error('Файл пуст.');
+    file = new File(parts, title + ext, { type: type.startsWith('audio/') ? type : '' });
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
+  return prepareClip(file);
+}
+
+get('link-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void runAdmin(async status => {
+    const input = get('track-links');
+    const report = get('link-status');
+    const original = input.value;
+    report.textContent = '';
+    try {
+      const links = parseLinks(original);
+      const uploads = [];
+      for (const [i, href] of links.entries()) {
+        report.textContent = 'Проверяем трек ' + (i + 1) + ' из ' + links.length + '…';
+        try { uploads.push(await importAudio(href, i + 1)); }
+        catch (error) { throw new Error('Трек ' + (i + 1) + '. ' + error.message); }
+      }
+      report.textContent = 'Сохраняем музыку в плейлисте…';
+      await addSongs(uploads);
+      if (input.value === original) input.value = '';
+      report.textContent = 'Добавлено треков — ' + uploads.length + '.';
+      status.textContent = publishedMessage;
+    } catch (error) {
+      report.textContent = error.message;
+      throw error;
+    }
+  });
+});
+
 get('upload').addEventListener('submit', (event) => {
   event.preventDefault();
   void runAdmin(async (status) => {
@@ -545,9 +664,7 @@ get('upload').addEventListener('submit', (event) => {
       uploads.push(await prepareClip(file));
     }
     status.textContent = 'Загружаем треки в GitHub…';
-    await publish((state) => refreshMusicPhase(state, {
-      ...state, tracks: [...state.tracks, ...uploads.map(({ track }) => track)]
-    }), uploads);
+    await addSongs(uploads);
     input.value = '';
     status.textContent = publishedMessage;
   });
@@ -632,7 +749,7 @@ get('sound-preview').addEventListener('click', () => {
   if (!session) return;
   const kind = get('sound-type').value;
   const custom = session.state[kind];
-  soundPreview.src = custom ? new URL(custom.path, rawBase || location.href).href : soundUrl(kind === 'bumper' ? 'bumper' : 'news');
+  soundPreview.src = custom ? mediaUrls(custom.path)[0] : soundUrl(kind === 'bumper' ? 'bumper' : 'news');
   soundPreview.volume = Number(get('volume').value) / 100;
   soundPreview.play().catch(() => { get('admin-status').textContent = 'Не удалось воспроизвести звук.'; });
 });
@@ -653,4 +770,3 @@ render();
 void refresh();
 setInterval(() => void refresh(), 15000);
 setInterval(() => render(), 500);
-

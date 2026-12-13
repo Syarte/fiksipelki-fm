@@ -7,7 +7,7 @@
   <title>FIKSIPELKI FM — DJ Radio for You</title>
   <link rel="stylesheet" href="style.css?v=black-1">
   <script src="program.js?v=mix-15" defer></script>
-  <script src="radio.js?v=mix-15" defer></script>
+  <script src="radio.js?v=links-16" defer></script>
   <script src="account.js?v=mail-return" defer></script>
 </head>
 <body>
@@ -108,6 +108,18 @@
         <label>Загрузить треки <input id="tracks" type="file" accept=".mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,audio/*" multiple required></label>
         <button type="submit">Добавить в плейлист</button>
       </form>
+      <details class="studio-section" open>
+        <summary>Добавить по ссылке</summary>
+        <form id="link-form">
+          <label>Прямые ссылки на аудио
+            <textarea id="track-links" rows="3" placeholder="https://example.org/song.mp3" required spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          </label>
+          <p>До 10 ссылок HTTPS, каждая с новой строки. До 15 МБ на трек. Нужен доступ к самому файлу, а не к странице плеера.</p>
+          <p>Копии станут общедоступны на сайте и в репозитории. Добавляй музыку, которую разрешено публиковать.</p>
+          <button type="submit">Скопировать в плейлист</button>
+          <output id="link-status" class="status" role="status"></output>
+        </form>
+      </details>
       <ol id="admin-list"></ol>
       <details class="studio-section" open>
         <summary>Новости</summary>
