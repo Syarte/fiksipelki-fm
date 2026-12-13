@@ -1,7 +1,7 @@
 {
-  "mode": "loop",
-  "updatedAt": 1797097707986,
-  "startedAt": 1797089378205,
+  "mode": "offline",
+  "updatedAt": 1797181663468,
+  "startedAt": 1797181663468,
   "selectedId": null,
   "tracks": [
     {
@@ -25,61 +25,8 @@
       "cover": "violet"
     }
   ],
-  "phase": 293.311,
-  "news": [
-    {
-      "id": "238c5f5f-7663-4c4f-b6ee-d7906138612f",
-      "title": "Новаторский район",
-      "text": "",
-      "at": 1797092031924,
-      "seconds": 49.518167,
-      "clip": {
-        "id": "9f661aca-4fc6-4a0c-a959-1063359d60f4",
-        "title": "d060feed-ea0a-4977-b24e-8d1da1a0766b",
-        "path": "tracks/9f661aca-4fc6-4a0c-a959-1063359d60f4.mp3",
-        "seconds": 47.118167
-      }
-    },
-    {
-      "id": "c42226aa-1c89-4214-9e9c-cb3bc8f9eca3",
-      "title": "но",
-      "text": "",
-      "at": 1797092608758,
-      "seconds": 49.518167,
-      "clip": {
-        "id": "7fdfc22a-434b-4249-ba12-de57573c29c2",
-        "title": "d060feed-ea0a-4977-b24e-8d1da1a0766b",
-        "path": "tracks/7fdfc22a-434b-4249-ba12-de57573c29c2.mp3",
-        "seconds": 47.118167
-      }
-    },
-    {
-      "id": "c8d577d0-fd2f-445a-a430-735abd541521",
-      "title": "Нватопфпйцке",
-      "text": "",
-      "at": 1797092870472,
-      "seconds": 46.564,
-      "clip": {
-        "id": "8e6dec52-5c1c-4240-991d-441b4d85faa5",
-        "title": "Fixipelki_FM_News_1920_v2",
-        "path": "tracks/8e6dec52-5c1c-4240-991d-441b4d85faa5.mp3",
-        "seconds": 44.164
-      }
-    },
-    {
-      "id": "554be6ee-885c-464b-b695-204e634b424f",
-      "title": "Погода",
-      "text": "",
-      "at": 1797097725986,
-      "seconds": 47.26,
-      "clip": {
-        "id": "8ca41802-2747-4929-a6d8-448fb2aea670",
-        "title": "Fixipelki_FM_News_2045",
-        "path": "tracks/8ca41802-2747-4929-a6d8-448fb2aea670.mp3",
-        "seconds": 44.86
-      }
-    }
-  ],
+  "phase": 0,
+  "news": [],
   "intro": {
     "id": "564b2855-f865-46f7-849e-1fff3c4680be",
     "title": "2bfc962f-3ab3-4190-948d-9dd7c6266545",
