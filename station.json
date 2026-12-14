@@ -1,6 +1,6 @@
 {
   "mode": "loop",
-  "updatedAt": 1797251514964,
+  "updatedAt": 1797251747993,
   "startedAt": 1797181820862,
   "selectedId": null,
   "tracks": [
@@ -68,6 +68,12 @@
     "id": "60eb239b-d45d-4743-8449-734f7d093399",
     "title": "Fixipelki_VideoFX_ID",
     "path": "tracks/60eb239b-d45d-4743-8449-734f7d093399.mp3",
+    "seconds": 4.33
+  },
+  "newsJingle": {
+    "id": "8bd86a1e-7c98-489b-bf33-78412eea48f9",
+    "title": "Fixipelki_VideoFX_ID",
+    "path": "tracks/8bd86a1e-7c98-489b-bf33-78412eea48f9.mp3",
     "seconds": 4.33
   }
 }
