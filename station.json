@@ -1,7 +1,7 @@
 {
   "mode": "loop",
-  "updatedAt": 1797251747993,
-  "startedAt": 1797181820862,
+  "updatedAt": 1797251927673,
+  "startedAt": 1797251927672,
   "selectedId": null,
   "tracks": [
     {
@@ -23,41 +23,16 @@
       "path": "tracks/4dc52267-3f05-48d6-bfac-ab54b98b4462.mp3",
       "seconds": 94.96,
       "cover": "violet"
-    }
-  ],
-  "phase": 135.637,
-  "news": [
-    {
-      "id": "c0935ff6-0da8-46e6-989e-bf9a5dd9f3e7",
-      "title": "13-12",
-      "text": "",
-      "at": 1797181996318.537,
-      "replaceBumper": true,
-      "seconds": 34.359252,
-      "lead": null,
-      "clip": {
-        "id": "a986ed76-4a67-45cf-949f-04afbd90ba04",
-        "title": "Fixipelki_News_13-12",
-        "path": "tracks/a986ed76-4a67-45cf-949f-04afbd90ba04.mp3",
-        "seconds": 31.959252
-      }
     },
     {
-      "id": "547a8a69-c24a-4d4b-9400-de7c3aaa86aa",
-      "title": "14-12",
-      "text": "",
-      "at": 1797251579928.468,
-      "replaceBumper": true,
-      "seconds": 56.954195,
-      "lead": null,
-      "clip": {
-        "id": "a3e6a04e-5b83-438d-82d2-f541f76042a4",
-        "title": "Fixipelki_News_14-12-2026",
-        "path": "tracks/a3e6a04e-5b83-438d-82d2-f541f76042a4.mp3",
-        "seconds": 54.554195
-      }
+      "id": "f1c94031-e22e-49cb-b11d-e076bc014025",
+      "title": "02-kevin-macleod-blippy-trance",
+      "path": "tracks/f1c94031-e22e-49cb-b11d-e076bc014025.mp3",
+      "seconds": 120.019592
     }
   ],
+  "phase": 73.20579997852167,
+  "news": [],
   "intro": {
     "id": "564b2855-f865-46f7-849e-1fff3c4680be",
     "title": "2bfc962f-3ab3-4190-948d-9dd7c6266545",
