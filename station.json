@@ -1,6 +1,6 @@
 {
   "mode": "loop",
-  "updatedAt": 1797181899198,
+  "updatedAt": 1797251514964,
   "startedAt": 1797181820862,
   "selectedId": null,
   "tracks": [
@@ -40,6 +40,21 @@
         "title": "Fixipelki_News_13-12",
         "path": "tracks/a986ed76-4a67-45cf-949f-04afbd90ba04.mp3",
         "seconds": 31.959252
+      }
+    },
+    {
+      "id": "547a8a69-c24a-4d4b-9400-de7c3aaa86aa",
+      "title": "14-12",
+      "text": "",
+      "at": 1797251579928.468,
+      "replaceBumper": true,
+      "seconds": 56.954195,
+      "lead": null,
+      "clip": {
+        "id": "a3e6a04e-5b83-438d-82d2-f541f76042a4",
+        "title": "Fixipelki_News_14-12-2026",
+        "path": "tracks/a3e6a04e-5b83-438d-82d2-f541f76042a4.mp3",
+        "seconds": 54.554195
       }
     }
   ],
